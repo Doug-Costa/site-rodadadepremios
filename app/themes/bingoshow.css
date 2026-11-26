@@ -1,0 +1,557 @@
+/* ==========================================================================
+   Tema "Bingo Show" — azul royal, ciano e dourado (referência: design/referencia-home-v2.png).
+   Ativado por NEXT_PUBLIC_THEME=bingoshow (ver lib/theme.ts).
+
+   Regras:
+   - Tudo é escopado em html[data-theme="bingoshow"]; sem o atributo, nada
+     daqui se aplica.
+   - Os painéis genéricos (.panel) são azuis com texto claro, para não quebrar
+     as telas internas (/live, /draws, /tickets...). Só a lista de próximos
+     sorteios e os últimos ganhadores da home são "gelo" (claros).
+   - Movimento só no fundo (raios), no globo, nas bolas, no "Ao vivo" e nos
+     botões principais. Cards e listas ficam parados (só reagem ao hover).
+     prefers-reduced-motion já desliga tudo no globals.css.
+   - Arte em /public/assets/bingoshow/*.webp (originais em design/originais).
+   ========================================================================== */
+
+html[data-theme="bingoshow"]{
+  --blue-950:#071b78;
+  --blue-800:#183db2;
+  --blue-600:#126bdb;
+  --bs-cyan:#35e5ff;
+  --bs-cyan-line:rgba(74,228,255,.85);
+  --bs-ice:#f2faff;
+  --bs-ink:#071a64;
+  --bs-gold:#ffd342;
+  --bs-red:#f23532;
+  --bs-green:#12923a;
+  --bs-display:"Lilita One","Nunito",Arial,sans-serif;
+  --bs-body:"Nunito",Inter,Arial,sans-serif;
+  --bs-gold-text:linear-gradient(180deg,#fff7b8 0%,#ffd342 48%,#f2a300 100%);
+  --bs-panel-bg:linear-gradient(145deg,#2148bc,#102d91);
+  --bs-panel-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 18px rgba(38,221,255,.32),0 14px 28px rgba(1,9,65,.32);
+  --bs-panel-shadow-hover:0 0 0 1px rgba(255,255,255,.18) inset,0 0 26px rgba(38,221,255,.55),0 16px 30px rgba(1,9,65,.36);
+  --bs-title-bg:linear-gradient(180deg,#1f5fe6,#0f34a8);
+  /* tokens do globals.css */
+  --bg:#183db2;
+  --bg2:#126bdb;
+  --panel:rgba(16,45,145,.92);
+  --line:var(--bs-cyan-line);
+  --cyan:var(--bs-cyan);
+  --blue:var(--blue-600);
+  --gold:var(--bs-gold);
+  --gold2:#f2a300;
+  --muted:#c4dcff;
+  --red:var(--bs-red);
+  --radius:22px;
+  --shadow:var(--bs-panel-shadow);
+}
+
+/* ---------- base e fundo ---------- */
+html[data-theme="bingoshow"] body{
+  font-family:var(--bs-body);
+  color:var(--bs-ice);
+  overflow-x:clip;
+  background:
+    radial-gradient(circle at 50% 18%,rgb(51 218 255 / .30),transparent 33%) fixed,
+    linear-gradient(135deg,#126de0 0%,#183db2 44%,#08166b 100%) fixed,
+    #183db2;
+}
+/* raios girando devagar, como camada de luz (não é imagem) */
+html[data-theme="bingoshow"] .ambient:before{content:"";position:absolute;inset:-60%;opacity:.55;transform-origin:50% 40%;
+  background:repeating-conic-gradient(from 0deg at 50% 40%,rgb(140 245 255 / .14) 0deg 2deg,transparent 2deg 12deg);
+  -webkit-mask:radial-gradient(circle at 50% 40%,#000 0,transparent 55%);mask:radial-gradient(circle at 50% 40%,#000 0,transparent 55%);
+  animation:bsRays 60s linear infinite}
+html[data-theme="bingoshow"] .ambient:after{background-image:radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.6px);background-size:90px 90px;opacity:.3}
+html[data-theme="bingoshow"] .ambient i{display:none}
+html[data-theme="bingoshow"] ::selection{background:var(--bs-gold);color:var(--bs-ink)}
+
+@keyframes bsRays{to{transform:rotate(360deg)}}
+@keyframes bsFloat{50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes bsBob{50%{transform:translateY(-12px)}}
+@keyframes bsLive{50%{box-shadow:0 0 10px #ff514d,0 0 26px rgb(255 61 56 / .72)}}
+@keyframes bsTick{from{transform:scale(.96);opacity:.65}}
+@keyframes bsTwinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.4}50%{transform:scale(1) rotate(45deg);opacity:1}}
+@keyframes bsShine{0%,70%{left:-40%}100%{left:130%}}
+
+/* ---------- botões ---------- */
+html[data-theme="bingoshow"] .btn{font-family:var(--bs-display);font-weight:400;letter-spacing:.4px;border-radius:999px}
+html[data-theme="bingoshow"] .btn-gold{position:relative;overflow:hidden;color:#0a2466;background:linear-gradient(180deg,#fff27a 0%,#ffd342 42%,#f2a300 100%);border:2px solid #fff0a8;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(170,90,0,.35),0 6px 18px rgba(255,190,0,.35)}
+html[data-theme="bingoshow"] .btn-gold:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:bsShine 4.5s ease-in-out infinite;pointer-events:none}
+html[data-theme="bingoshow"] .btn-ghost{background:transparent;border:2px solid #fff;color:#fff;padding:9px 22px}
+html[data-theme="bingoshow"] .btn-ghost:hover{background:rgba(255,255,255,.12)}
+html[data-theme="bingoshow"] .btn-blue{background:linear-gradient(#2a7bff,#0f34a8);border:1px solid var(--bs-cyan)}
+html[data-theme="bingoshow"] .bs-btn-red{color:#fff;background:linear-gradient(180deg,#ff6a58 0%,#f23532 50%,#b80f14 100%);border:2px solid #ffa79a;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 18px rgba(242,53,50,.45);font-size:26px;padding:12px 38px;animation:bsLive 2.4s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-btn-red svg{width:26px;stroke-width:3}
+
+/* ---------- selo BINGO SHOW ---------- */
+html[data-theme="bingoshow"] .bs-badge{--s:1;display:inline-flex;align-items:center;position:relative;font-size:calc(34px * var(--s))}
+html[data-theme="bingoshow"] .bs-badge-lg{--s:1.9}
+html[data-theme="bingoshow"] .bs-badge-plate{position:relative;display:flex;flex-direction:column;align-items:center;line-height:.82;padding:.16em .5em .2em;border-radius:.7em;background:radial-gradient(circle at 50% 25%,#3577f5,#0d2c9e 72%);border:.09em solid var(--bs-gold);box-shadow:0 0 0 .05em #0a2380,0 0 .45em rgba(53,229,255,.65);transform:rotate(-3deg)}
+/* luzinhas de marquise */
+html[data-theme="bingoshow"] .bs-badge-plate:before{content:"";position:absolute;inset:.12em;border-radius:.55em;border:.07em dotted rgba(255,246,190,.95);pointer-events:none}
+html[data-theme="bingoshow"] .bs-badge-plate strong{font:400 1em/0.9 var(--bs-display);color:#fff;text-shadow:0 .08em 0 #0a2380;letter-spacing:.02em}
+html[data-theme="bingoshow"] .bs-badge-plate em{font:400 .78em/1 var(--bs-display);font-style:normal;color:#fff;background:linear-gradient(180deg,#ff5a4a,#d7151a);border:.07em solid #fff;border-radius:.35em;padding:.04em .4em .08em;margin-top:.04em;text-shadow:0 .07em 0 #7a0a0a;box-shadow:0 .08em 0 #8a0c10}
+html[data-theme="bingoshow"] .bs-badge-star{position:absolute;font-style:normal;color:var(--bs-gold);font-size:.75em;text-shadow:0 0 .3em rgba(255,211,66,.9),0 .05em 0 #9a5a00;animation:bsTwinkle 2.6s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-badge-star.l{left:-.55em;top:.35em}
+html[data-theme="bingoshow"] .bs-badge-star.r{right:-.55em;top:.1em;animation-delay:-1.3s}
+
+/* ---------- header ---------- */
+html[data-theme="bingoshow"] .header{height:96px;grid-template-columns:210px 1fr auto;gap:20px;position:relative;margin-bottom:20px}
+html[data-theme="bingoshow"] .header:before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(180deg,rgba(8,30,130,.55),rgba(18,90,220,.25));border-bottom:2px solid var(--bs-cyan);box-shadow:0 6px 24px rgba(53,229,255,.45)}
+html[data-theme="bingoshow"] .brand-badge{filter:none;transform:none;justify-content:center}
+/* marca com logo em imagem (NEXT_PUBLIC_BRAND, ex.: Rodada Prêmio) */
+html[data-theme="bingoshow"] .brand-image{filter:drop-shadow(0 4px 10px rgba(3,15,80,.45));transform:none;justify-content:center}
+html[data-theme="bingoshow"] .brand-image img{display:block;height:84px;width:auto;max-width:100%;object-fit:contain}
+html[data-theme="bingoshow"] .promo-card .promo-logo{position:relative;z-index:1;width:88%;max-width:380px;height:auto;filter:drop-shadow(0 8px 16px rgba(3,15,80,.5));animation:bsFloat 4.8s ease-in-out infinite}
+html[data-theme="bingoshow"] footer .footer-logo-img{display:block;height:64px;width:auto;margin:0 auto 6px}
+@media(max-width:680px){
+  html[data-theme="bingoshow"] .brand-image img{height:56px}
+}
+html[data-theme="bingoshow"] .nav{gap:8px;align-items:center;padding-left:22px;border-left:2px solid rgba(255,255,255,.3)}
+html[data-theme="bingoshow"] .nav a,
+html[data-theme="bingoshow"] .nav button{flex-direction:row;gap:6px;padding:8px 18px;border-radius:999px;border:2px solid transparent;font:400 18px var(--bs-display);letter-spacing:.3px;color:#fff;background:transparent;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:.2s}
+html[data-theme="bingoshow"] .nav svg{display:none}
+html[data-theme="bingoshow"] .nav a:after{display:none}
+html[data-theme="bingoshow"] .nav a:first-child:not(.active){color:#fff}
+html[data-theme="bingoshow"] .nav a:hover,
+html[data-theme="bingoshow"] .nav button:hover{color:var(--bs-gold)}
+html[data-theme="bingoshow"] .nav a.active{color:#fff;background:rgba(8,40,150,.55);border-color:var(--bs-cyan);box-shadow:0 0 12px rgba(53,229,255,.65),inset 0 0 10px rgba(53,229,255,.25)}
+html[data-theme="bingoshow"] .nav a[href="/live"]{background:linear-gradient(180deg,#ff5a4a,#d7151a);border-color:#ff9a8a;box-shadow:0 0 8px rgba(255,60,40,.45);animation:bsLive 1.8s ease-in-out infinite}
+html[data-theme="bingoshow"] .nav a[href="/live"] svg{display:block;width:18px;color:#fff;filter:none}
+html[data-theme="bingoshow"] .nav a[href="/live"]:hover{color:#fff;filter:brightness(1.1)}
+html[data-theme="bingoshow"] .account{gap:12px;padding-left:20px;border-left:2px solid rgba(255,255,255,.3)}
+html[data-theme="bingoshow"] .account .btn{font-size:17px;padding:8px 20px}
+html[data-theme="bingoshow"] .user-chip>svg{border:0;background:rgba(255,255,255,.14);color:#fff}
+html[data-theme="bingoshow"] .user-chip span{font:700 15px var(--bs-body);color:#fff}
+html[data-theme="bingoshow"] .user-chip small{font:400 22px var(--bs-display);background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- painéis ---------- */
+html[data-theme="bingoshow"] .panel{background:var(--bs-panel-bg);border:2px solid var(--bs-cyan-line);border-radius:22px;box-shadow:var(--bs-panel-shadow)}
+html[data-theme="bingoshow"] .panel-title{border-bottom-color:rgba(140,236,255,.3)}
+html[data-theme="bingoshow"] .panel-title h2{font-family:var(--bs-display);font-weight:400}
+html[data-theme="bingoshow"] .panel-title a,
+html[data-theme="bingoshow"] .panel-title button{background:rgba(255,255,255,.12);border-color:var(--bs-cyan);border-radius:999px}
+html[data-theme="bingoshow"] .countdown{background:rgba(6,30,100,.7);border-color:var(--bs-cyan)}
+html[data-theme="bingoshow"] .eyebrow{color:#9fe8ff}
+html[data-theme="bingoshow"] .muted{color:#c4dcff}
+
+/* painéis "gelo" */
+html[data-theme="bingoshow"] .panel.draws-panel,
+html[data-theme="bingoshow"] .panel.winners{color:var(--bs-ink);background:linear-gradient(145deg,#fff,#dcefff);border-color:#8cecff;padding:10px}
+html[data-theme="bingoshow"] .draws-panel .panel-title,
+html[data-theme="bingoshow"] .winners .panel-title{position:relative;height:54px;border:0;border-radius:14px;background:var(--bs-title-bg);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 3px 8px rgba(7,26,100,.25);margin-bottom:8px;padding:0 20px}
+html[data-theme="bingoshow"] .draws-panel .panel-title h2,
+html[data-theme="bingoshow"] .winners .panel-title h2{font:400 24px var(--bs-display);color:#fff;letter-spacing:.3px;gap:12px}
+html[data-theme="bingoshow"] .draws-panel .panel-title svg,
+html[data-theme="bingoshow"] .winners .panel-title svg{width:28px;height:28px;color:#fff}
+html[data-theme="bingoshow"] .draws-panel .panel-title a,
+html[data-theme="bingoshow"] .winners .panel-title button{display:none}
+
+/* ---------- hero ---------- */
+html[data-theme="bingoshow"] .hero-grid{grid-template-columns:1.6fr 1fr;gap:18px}
+html[data-theme="bingoshow"] .bs-hero{height:340px;border:2px solid var(--bs-cyan-line);border-radius:22px;box-shadow:var(--bs-panel-shadow);
+  background:radial-gradient(ellipse 45% 70% at 68% 45%,rgba(90,215,255,.55),transparent 70%),linear-gradient(145deg,#1d52d0 0%,#1340b8 45%,#0d2c96 100%)}
+html[data-theme="bingoshow"] .bs-hero:after{display:none}
+html[data-theme="bingoshow"] .bs-hero-art{position:absolute;z-index:1;inset:0 0 0 46%;pointer-events:none}
+html[data-theme="bingoshow"] .bs-hero-glow{position:absolute;inset:-60%;transform-origin:50% 50%;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgb(180 245 255 / .22) 0deg 3deg,transparent 3deg 14deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 42%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 42%);
+  animation:bsRays 40s linear infinite}
+html[data-theme="bingoshow"] .bs-hero-stage{position:absolute;left:22%;right:12%;bottom:4%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(120,235,255,.75),rgba(53,229,255,.25) 45%,transparent 70%);filter:blur(2px)}
+html[data-theme="bingoshow"] .bs-hero-globe{position:absolute;right:7%;bottom:3%;height:90%;width:auto;filter:drop-shadow(0 10px 18px rgba(3,15,80,.45));animation:bsFloat 4.8s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-hero .hero-content{position:relative;z-index:3;padding:24px 0 0 40px;max-width:520px}
+html[data-theme="bingoshow"] .bs-pill{display:inline-block;margin:0 0 10px;padding:4px 22px;border:2px solid var(--bs-cyan);border-radius:999px;background:rgba(7,27,120,.65);font:400 17px var(--bs-display);text-transform:uppercase;letter-spacing:.4px;color:#fff;box-shadow:0 0 10px rgba(53,229,255,.5)}
+html[data-theme="bingoshow"] .bs-hero h1{font:italic 400 44px/.98 var(--bs-display);letter-spacing:0;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #071b78}
+html[data-theme="bingoshow"] .bs-hero h1 em{font-size:48px;font-style:italic;background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #7a3e00)}
+html[data-theme="bingoshow"] .bs-hero .hero-content>p.bs-lead{font:700 16px/1.35 var(--bs-body);text-transform:none;margin:10px 0 14px;color:#eaf6ff;max-width:400px}
+html[data-theme="bingoshow"] .bs-count{display:inline-block;margin:0 0 14px}
+html[data-theme="bingoshow"] .bs-count .countdown{background:rgba(7,27,120,.7);border:2px solid var(--bs-cyan);border-radius:14px;padding:6px 24px;gap:16px;box-shadow:0 0 12px rgba(53,229,255,.45)}
+html[data-theme="bingoshow"] .bs-count .countdown span{min-width:60px}
+html[data-theme="bingoshow"] .bs-count .countdown b{display:inline-block;font:400 38px/1 var(--bs-display);color:#fff;animation:bsTick .35s ease-out}
+html[data-theme="bingoshow"] .bs-count .countdown small{font:800 10px var(--bs-body);letter-spacing:.5px;color:#cfe6ff}
+html[data-theme="bingoshow"] .bs-count .countdown span+span:before{font:400 32px var(--bs-display);left:-12px;top:0;color:#fff}
+html[data-theme="bingoshow"] .bs-hero .hero-button{display:flex;width:min(430px,100%);font-size:25px;padding:12px 24px}
+html[data-theme="bingoshow"] .bs-hero .hero-button svg{width:32px;height:32px;transform:rotate(-15deg)}
+
+/* bolas com a arte (número por cima da face branca) */
+html[data-theme="bingoshow"] .bs-ball{display:grid;place-items:center;width:1em;height:1em;font-size:64px;background:center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(3,15,80,.35))}
+html[data-theme="bingoshow"] .bs-ball b{font:400 .36em/1 var(--bs-display);color:var(--bs-ink);transform:translate(-1%,-1%)}
+html[data-theme="bingoshow"] .bs-ball-red{background-image:url(/assets/bingoshow/ball-red.webp)}
+html[data-theme="bingoshow"] .bs-ball-blue{background-image:url(/assets/bingoshow/ball-blue.webp)}
+html[data-theme="bingoshow"] .bs-ball-green{background-image:url(/assets/bingoshow/ball-green.webp)}
+html[data-theme="bingoshow"] .bs-ball-yellow{background-image:url(/assets/bingoshow/ball-yellow.webp)}
+html[data-theme="bingoshow"] .bs-ball-purple{background-image:url(/assets/bingoshow/ball-purple.webp)}
+html[data-theme="bingoshow"] .bs-float{position:absolute;font-size:70px;animation:bsBob 4.2s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-float.f1{left:-2%;top:10%}
+html[data-theme="bingoshow"] .bs-float.f2{right:1%;top:6%;font-size:58px;animation-delay:-1.1s;animation-duration:3.8s}
+html[data-theme="bingoshow"] .bs-float.f3{left:24%;top:4%;font-size:48px;animation-delay:-2.2s;animation-duration:4.6s}
+html[data-theme="bingoshow"] .bs-float.f4{right:2%;bottom:30%;font-size:66px;animation-delay:-3s;animation-duration:5s}
+html[data-theme="bingoshow"] .bs-spark{position:absolute;width:18px;height:18px;background:#fff6c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #ffe680);animation:bsTwinkle 2.4s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-spark.s1{left:20%;top:12%}
+html[data-theme="bingoshow"] .bs-spark.s2{right:20%;top:4%;animation-delay:-.8s}
+html[data-theme="bingoshow"] .bs-spark.s3{left:14%;bottom:40%;width:12px;height:12px;animation-delay:-1.6s}
+
+/* ---------- próximos sorteios ---------- */
+html[data-theme="bingoshow"] .draw-rows{display:flex;flex-direction:column;gap:8px}
+html[data-theme="bingoshow"] .bs-draw-row{min-height:76px;grid-template-columns:60px 1px 62px 1px 1fr auto;gap:14px;padding:6px 14px;border:1px solid #cfe3fb;border-radius:14px;background:linear-gradient(180deg,#fff,#eef6ff);box-shadow:0 2px 6px rgba(7,26,100,.12);color:var(--bs-ink);transition:transform .2s,box-shadow .2s}
+html[data-theme="bingoshow"] .bs-draw-row:before,
+html[data-theme="bingoshow"] .bs-draw-row:after{content:"";width:1px;height:42px;background:#bfd3f0;grid-row:1}
+html[data-theme="bingoshow"] .bs-draw-row:before{grid-column:2}
+html[data-theme="bingoshow"] .bs-draw-row:after{grid-column:4}
+html[data-theme="bingoshow"] .bs-draw-row .bs-ball{grid-column:1;grid-row:1;font-size:58px}
+html[data-theme="bingoshow"] .bs-when{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:center;text-transform:uppercase}
+html[data-theme="bingoshow"] .bs-when small{font:400 16px/1 var(--bs-display);color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-when b{font:400 21px/1.1 var(--bs-display);color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-prize{grid-column:5;grid-row:1;display:flex;flex-direction:column;min-width:0}
+html[data-theme="bingoshow"] .bs-prize small{font:400 14px var(--bs-display);text-transform:uppercase;color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-prize strong{font:400 25px/1.1 var(--bs-display);color:var(--bs-red);white-space:nowrap}
+html[data-theme="bingoshow"] .bs-timer{grid-column:6;grid-row:1;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #c6dbf5;border-radius:12px;background:#fff;box-shadow:inset 0 -2px 0 #e3eefc}
+html[data-theme="bingoshow"] .bs-timer svg{width:20px;height:20px;color:var(--bs-red);stroke-width:2.5}
+html[data-theme="bingoshow"] .bs-timer .countdown{background:none;border:0;padding:0;gap:0}
+html[data-theme="bingoshow"] .bs-timer .countdown span{min-width:0;flex-direction:row;align-items:center}
+html[data-theme="bingoshow"] .bs-timer .countdown{align-items:center}
+html[data-theme="bingoshow"] .bs-timer .countdown span+span:before{position:static;content:":";margin:0 2px;font:400 18px/1 var(--bs-display);color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-timer .countdown b{display:inline-block;font:400 18px/1 var(--bs-display);color:var(--bs-ink);animation:bsTick .35s ease-out}
+html[data-theme="bingoshow"] .bs-draw-row:hover{background:linear-gradient(180deg,#fff,#eef6ff);transform:translateY(-2px);box-shadow:0 0 0 2px #8cecff,0 6px 14px rgba(7,26,100,.2)}
+html[data-theme="bingoshow"] .draws-panel .draw-feedback{color:var(--bs-ink);min-height:230px}
+html[data-theme="bingoshow"] .draws-panel .draw-feedback strong{font:400 22px var(--bs-display);color:var(--bs-ink)}
+html[data-theme="bingoshow"] .draws-panel .draw-feedback span{color:#4a62a0;font-weight:700}
+html[data-theme="bingoshow"] .draws-panel .loader{border-color:#cfe0fb;border-top-color:var(--blue-600)}
+
+/* ---------- benefícios ---------- */
+html[data-theme="bingoshow"] .benefit-grid{gap:16px;margin:16px 0}
+html[data-theme="bingoshow"] .benefit{height:86px;padding:8px 22px;gap:0;border:2px solid var(--bs-cyan-line);border-radius:18px;background:var(--bs-panel-bg);box-shadow:var(--bs-panel-shadow);text-transform:none;transition:transform .2s,box-shadow .2s}
+html[data-theme="bingoshow"] .benefit:hover{transform:translateY(-2px);box-shadow:var(--bs-panel-shadow-hover)}
+html[data-theme="bingoshow"] .benefit>svg{width:46px;height:46px;flex:none;color:var(--bs-gold);fill:rgba(255,211,66,.22);filter:drop-shadow(0 2px 0 #8a5000);margin-right:18px}
+html[data-theme="bingoshow"] .bs-benefit-art{width:74px;height:auto;flex:none;margin:-6px 10px -6px -10px;filter:drop-shadow(0 3px 6px rgba(3,15,80,.4))}
+html[data-theme="bingoshow"] .benefit div{border-left:2px solid rgba(255,255,255,.3);padding-left:18px;gap:2px;min-width:0}
+html[data-theme="bingoshow"] .benefit strong{font:400 20px var(--bs-display);text-transform:uppercase;color:#fff;white-space:nowrap}
+html[data-theme="bingoshow"] .benefit small{font:700 13px/1.25 var(--bs-body);color:#e3efff}
+html[data-theme="bingoshow"] .benefit.jackpot small{font:400 19px var(--bs-display);color:#fff;text-transform:uppercase}
+html[data-theme="bingoshow"] .benefit.jackpot strong{font:400 32px var(--bs-display);background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a3e00)}
+
+/* ---------- parte de baixo ---------- */
+html[data-theme="bingoshow"] .lower-grid{grid-template-columns:1fr 1.35fr 1fr;grid-template-rows:auto;gap:16px}
+html[data-theme="bingoshow"] .winners,
+html[data-theme="bingoshow"] .promo-card{grid-row:auto}
+html[data-theme="bingoshow"] .bs-winner{min-height:44px;grid-template-columns:40px 1fr auto;padding:3px 16px;border-bottom:1px solid #c6d9f2;font:800 17px var(--bs-body);color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-winner:last-child{border-bottom:0}
+html[data-theme="bingoshow"] .bs-winner svg{width:26px;height:26px;color:#e59a00;fill:#ffd342}
+html[data-theme="bingoshow"] .bs-winner b{font:400 20px var(--bs-display);color:var(--bs-green)}
+/* "Como jogar" (substitui a lista de ganhadores fictícia) */
+html[data-theme="bingoshow"] .bs-steps{list-style:none;margin:0;padding:0 6px;display:flex;flex-direction:column;counter-reset:bsstep}
+html[data-theme="bingoshow"] .bs-steps li{counter-increment:bsstep;display:grid;grid-template-columns:30px 30px 1fr;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid #c6d9f2;color:var(--bs-ink)}
+html[data-theme="bingoshow"] .bs-steps li:last-child{border-bottom:0}
+html[data-theme="bingoshow"] .bs-steps li:before{content:counter(bsstep);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bs-title-bg);color:#fff;font:400 16px var(--bs-display);box-shadow:0 2px 4px rgba(7,26,100,.25)}
+html[data-theme="bingoshow"] .bs-steps svg{width:26px;height:26px;color:#e59a00}
+html[data-theme="bingoshow"] .bs-steps strong{display:block;font:400 18px/1.1 var(--bs-display)}
+html[data-theme="bingoshow"] .bs-steps small{display:block;font:700 13px/1.3 var(--bs-body);color:#3d5590}
+/* /live: botão "Ver todas as cartelas" quando há mais de 4 */
+html[data-theme="bingoshow"] .my-cards-more{display:block;margin:10px auto 2px;padding:7px 20px;border-radius:999px;border:2px solid var(--bs-cyan);background:rgba(7,27,120,.55);color:#fff;font:400 15px var(--bs-display);cursor:pointer}
+html[data-theme="bingoshow"] .my-cards-more:hover{border-color:var(--bs-gold);color:var(--bs-gold)}
+
+html[data-theme="bingoshow"] .buy-card{min-height:280px;padding:28px 28px;border:2px solid var(--bs-cyan-line);border-radius:22px;box-shadow:var(--bs-panel-shadow);background:radial-gradient(circle at 78% 50%,rgba(110,220,255,.45),transparent 42%),var(--bs-panel-bg);transition:box-shadow .2s}
+html[data-theme="bingoshow"] .buy-card:hover,
+html[data-theme="bingoshow"] .promo-card:hover{box-shadow:var(--bs-panel-shadow-hover)}
+html[data-theme="bingoshow"] .buy-card>div:first-child{position:relative;z-index:2;max-width:56%}
+html[data-theme="bingoshow"] .buy-card h2{font:italic 400 38px/.95 var(--bs-display);color:#fff;text-shadow:0 3px 0 #071b78;margin:0 0 10px}
+html[data-theme="bingoshow"] .buy-card h2 em{font-size:54px;background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #7a3e00)}
+html[data-theme="bingoshow"] .buy-card p{font:700 15px/1.35 var(--bs-body);color:#eaf6ff}
+html[data-theme="bingoshow"] .buy-card .btn-gold{font-size:21px;padding:11px 26px;white-space:nowrap}
+html[data-theme="bingoshow"] .buy-card .btn-gold svg{width:28px;height:28px;transform:rotate(-15deg)}
+html[data-theme="bingoshow"] .bs-buy-art{position:absolute;z-index:1;right:-6px;bottom:8px;width:50%;height:auto;filter:drop-shadow(0 8px 14px rgba(3,15,80,.45))}
+
+html[data-theme="bingoshow"] .promo-card{min-height:280px;padding:24px;gap:6px;border:2px solid var(--bs-cyan-line);border-radius:22px;box-shadow:var(--bs-panel-shadow);background:radial-gradient(circle at 50% 38%,#3b8bff 0,#1b4fd0 42%,#102d91 100%);transition:box-shadow .2s}
+html[data-theme="bingoshow"] .promo-card:before{display:block;content:"";position:absolute;inset:-60%;width:auto;height:auto;transform:none;transform-origin:50% 50%;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgb(180 245 255 / .18) 0deg 3deg,transparent 3deg 15deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 40%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 40%);
+  animation:bsRays 50s linear infinite}
+html[data-theme="bingoshow"] .promo-card:after{display:none}
+html[data-theme="bingoshow"] .promo-card .bs-badge{z-index:1;margin-bottom:6px}
+html[data-theme="bingoshow"] .promo-card .bs-slogan{z-index:1;font:italic 400 30px var(--bs-display);color:#fff;text-transform:uppercase;text-shadow:0 3px 0 #071b78;margin:10px 0 14px}
+
+/* ---------- rodapé ---------- */
+html[data-theme="bingoshow"] footer{border-top:2px solid rgba(140,236,255,.35);color:#cfe3ff}
+html[data-theme="bingoshow"] .footer-logo{font:italic 400 30px var(--bs-display);color:#fff}
+html[data-theme="bingoshow"] .footer-logo em{color:var(--bs-gold)}
+
+/* ---------- navegação mobile e PWA ---------- */
+html[data-theme="bingoshow"] .mobile-app-nav{background:rgba(12,36,140,.97)!important;border-top:2px solid var(--bs-cyan)!important}
+html[data-theme="bingoshow"] .mobile-app-nav a,
+html[data-theme="bingoshow"] .mobile-app-nav button{color:#bcd6ff}
+html[data-theme="bingoshow"] .install-pwa{background:linear-gradient(180deg,#2148bc,#102d91)!important;border:2px solid var(--bs-cyan-line)!important;box-shadow:var(--bs-panel-shadow)!important;border-radius:16px!important}
+html[data-theme="bingoshow"] .pwa-splash{background:radial-gradient(circle at 50% 35%,#2a7bff,#102d91)!important}
+
+/* ---------- responsivo ---------- */
+@media(max-width:1440px){
+  html[data-theme="bingoshow"] .bs-hero .hero-content>p.bs-lead{max-width:330px}
+  html[data-theme="bingoshow"] .bs-hero-art{left:48%}
+  html[data-theme="bingoshow"] .nav a,html[data-theme="bingoshow"] .nav button{padding:7px 11px;font-size:16px}
+  html[data-theme="bingoshow"] .account .btn{font-size:15px;padding:7px 14px}
+  html[data-theme="bingoshow"] .benefit{padding:8px 14px}
+  html[data-theme="bingoshow"] .benefit>svg{width:40px;height:40px;margin-right:12px}
+  html[data-theme="bingoshow"] .bs-benefit-art{width:62px;margin-right:6px}
+  html[data-theme="bingoshow"] .benefit div{padding-left:12px}
+  html[data-theme="bingoshow"] .benefit strong{font-size:18px}
+  html[data-theme="bingoshow"] .benefit small{font-size:12px}
+  html[data-theme="bingoshow"] .bs-draw-row{grid-template-columns:52px 1px 56px 1px 1fr auto;gap:10px;padding:6px 10px}
+  html[data-theme="bingoshow"] .bs-draw-row .bs-ball{font-size:50px}
+  html[data-theme="bingoshow"] .bs-prize strong{font-size:21px}
+  html[data-theme="bingoshow"] .bs-timer{padding:5px 8px}
+  html[data-theme="bingoshow"] .bs-timer .countdown b,html[data-theme="bingoshow"] .bs-timer .countdown span+span:before{font-size:16px}
+}
+@media(max-width:1100px){
+  html[data-theme="bingoshow"] .header{height:80px;grid-template-columns:190px 1fr}
+  html[data-theme="bingoshow"] .nav{position:fixed;inset:0 0 0 30%;border:0;padding:30px 0;flex-direction:column;justify-content:center;gap:14px;background:linear-gradient(180deg,#183db2,#08166b)}
+  html[data-theme="bingoshow"] .nav a,html[data-theme="bingoshow"] .nav button{font-size:22px}
+  html[data-theme="bingoshow"] .account{border:0;padding:0}
+  html[data-theme="bingoshow"] .menu-button{color:#fff}
+  html[data-theme="bingoshow"] .hero-grid{grid-template-columns:1fr}
+  html[data-theme="bingoshow"] .lower-grid{grid-template-columns:1fr 1fr}
+  html[data-theme="bingoshow"] .promo-card{grid-column:span 2}
+}
+@media(max-width:680px){
+  html[data-theme="bingoshow"] .header{height:70px;grid-template-columns:150px 1fr;margin-bottom:14px}
+  html[data-theme="bingoshow"] .bs-badge{font-size:26px}
+  html[data-theme="bingoshow"] .bs-badge-lg{font-size:52px}
+  html[data-theme="bingoshow"] .account .btn-ghost{display:inline-flex;padding:6px 14px;font-size:14px}
+  html[data-theme="bingoshow"] .account .register-btn{display:none}
+  html[data-theme="bingoshow"] .nav{inset:0 0 0 15%}
+  html[data-theme="bingoshow"] .bs-hero{height:auto;min-height:540px}
+  html[data-theme="bingoshow"] .bs-hero-art{inset:auto 0 0 0;height:250px}
+  html[data-theme="bingoshow"] .bs-hero-globe{right:50%;transform:translateX(50%);height:100%;animation:none}
+  html[data-theme="bingoshow"] .bs-hero .hero-content{padding:20px 18px 0}
+  html[data-theme="bingoshow"] .bs-pill{font-size:13px;padding:4px 14px}
+  html[data-theme="bingoshow"] .bs-hero h1{font-size:32px}
+  html[data-theme="bingoshow"] .bs-hero h1 em{font-size:34px}
+  html[data-theme="bingoshow"] .bs-count .countdown{padding:6px 14px;gap:10px}
+  html[data-theme="bingoshow"] .bs-count .countdown span{min-width:50px}
+  html[data-theme="bingoshow"] .bs-count .countdown b{font-size:30px}
+  html[data-theme="bingoshow"] .bs-hero .hero-button{font-size:20px}
+  html[data-theme="bingoshow"] .bs-float{font-size:46px}
+  html[data-theme="bingoshow"] .bs-float.f2,html[data-theme="bingoshow"] .bs-float.f4{font-size:42px}
+  html[data-theme="bingoshow"] .bs-float.f1{left:3%;top:8%}
+  html[data-theme="bingoshow"] .bs-float.f3{left:4%;top:auto;bottom:10%;font-size:40px}
+  html[data-theme="bingoshow"] .bs-hero .hero-content>p.bs-lead{max-width:none}
+  html[data-theme="bingoshow"] .bs-draw-row{grid-template-columns:44px 1px 48px 1px 1fr;gap:8px;padding:6px 8px}
+  html[data-theme="bingoshow"] .bs-draw-row .bs-ball{font-size:44px}
+  html[data-theme="bingoshow"] .bs-timer{display:none}
+  html[data-theme="bingoshow"] .bs-when small{font-size:13px}
+  html[data-theme="bingoshow"] .bs-when b{font-size:17px}
+  html[data-theme="bingoshow"] .bs-prize small{font-size:11px}
+  html[data-theme="bingoshow"] .bs-prize strong{font-size:19px}
+  html[data-theme="bingoshow"] .benefit-grid{grid-template-columns:1fr}
+  html[data-theme="bingoshow"] .lower-grid{grid-template-columns:1fr}
+  html[data-theme="bingoshow"] .promo-card{grid-column:auto}
+  html[data-theme="bingoshow"] .buy-card>div:first-child{max-width:100%}
+  html[data-theme="bingoshow"] .buy-card{padding-bottom:250px}
+  html[data-theme="bingoshow"] .bs-buy-art{width:72%;right:14%;bottom:12px}
+  html[data-theme="bingoshow"] .buy-card h2{font-size:30px}
+  html[data-theme="bingoshow"] .buy-card h2 em{font-size:42px}
+  html[data-theme="bingoshow"] .buy-card .btn-gold{font-size:18px;padding:10px 18px}
+}
+
+/* ==========================================================================
+   TELAS INTERNAS
+   ========================================================================== */
+
+/* ---------- fontes: troca a Barlow Condensed / Inter do tema original ----------
+   Lista gerada a partir de app/globals.css (todas as regras que usam essas fontes).
+   A Lilita One só tem peso 400; forçar 400 evita o "negrito falso" do navegador. */
+html[data-theme="bingoshow"] .auth-modal h2,
+html[data-theme="bingoshow"] .ball,
+html[data-theme="bingoshow"] .ball-history h2,
+html[data-theme="bingoshow"] .benefit strong,
+html[data-theme="bingoshow"] .buy-card h2,
+html[data-theme="bingoshow"] .chat-panel>header>span,
+html[data-theme="bingoshow"] .draw-card h2,
+html[data-theme="bingoshow"] .draw-copy h3,
+html[data-theme="bingoshow"] .draw-copy strong,
+html[data-theme="bingoshow"] .draw-prize-list b,
+html[data-theme="bingoshow"] .eyebrow,
+html[data-theme="bingoshow"] .footer-logo,
+html[data-theme="bingoshow"] .inner-hero h1,
+html[data-theme="bingoshow"] .jackpot-live small,
+html[data-theme="bingoshow"] .jackpot-live strong,
+html[data-theme="bingoshow"] .live-buy-modal>h2,
+html[data-theme="bingoshow"] .live-title h1,
+html[data-theme="bingoshow"] .live-title>.next-draw-trigger .next-draw-copy em,
+html[data-theme="bingoshow"] .live-tools .next-draw-trigger .next-draw-copy em,
+html[data-theme="bingoshow"] .live-waiting h2,
+html[data-theme="bingoshow"] .mega-ball span,
+html[data-theme="bingoshow"] .mini-ball,
+html[data-theme="bingoshow"] .my-cards h2,
+html[data-theme="bingoshow"] .next-draw-copy em,
+html[data-theme="bingoshow"] .next-draw-trigger>em,
+html[data-theme="bingoshow"] .number-stage h2,
+html[data-theme="bingoshow"] .panel-title h2,
+html[data-theme="bingoshow"] .password-card h2,
+html[data-theme="bingoshow"] .pos-modal-btn,
+html[data-theme="bingoshow"] .pos-modal-cards-title,
+html[data-theme="bingoshow"] .pos-modal-timer,
+html[data-theme="bingoshow"] .pos-modal-title,
+html[data-theme="bingoshow"] .prize strong,
+html[data-theme="bingoshow"] .prize-line small,
+html[data-theme="bingoshow"] .profile-avatar,
+html[data-theme="bingoshow"] .profile-card h2,
+html[data-theme="bingoshow"] .promo-card h2,
+html[data-theme="bingoshow"] .promo-card p,
+html[data-theme="bingoshow"] .purchase-modal h2,
+html[data-theme="bingoshow"] .pwa-splash em,
+html[data-theme="bingoshow"] .pwa-splash strong,
+html[data-theme="bingoshow"] .quantity-picker>span,
+html[data-theme="bingoshow"] .split-badge,
+html[data-theme="bingoshow"] .summary-winners article>span,
+html[data-theme="bingoshow"] .wallet-balance>strong,
+html[data-theme="bingoshow"] .winner-overlay article strong,
+html[data-theme="bingoshow"] .winner-overlay h2,
+html[data-theme="bingoshow"] .won-amount,
+html[data-theme="bingoshow"] .won-jackpot{font-family:var(--bs-display)!important;font-weight:400!important;letter-spacing:.2px}
+html[data-theme="bingoshow"] .chat-badge,
+html[data-theme="bingoshow"] .chat-msg small,
+html[data-theme="bingoshow"] .draw-copy>em,
+html[data-theme="bingoshow"] .live-title>.next-draw-trigger .next-draw-copy span b,
+html[data-theme="bingoshow"] .live-tools .next-draw-trigger .next-draw-copy span b,
+html[data-theme="bingoshow"] .mobile-nav-badge,
+html[data-theme="bingoshow"] .panel-title a,
+html[data-theme="bingoshow"] .panel-title button{font-family:var(--bs-body)!important}
+html[data-theme="bingoshow"] input,
+html[data-theme="bingoshow"] select,
+html[data-theme="bingoshow"] textarea,
+html[data-theme="bingoshow"] button{font-family:var(--bs-body)}
+
+/* ---------- campos (inputs, selects, quantidade, caixas de prêmio) ---------- */
+html[data-theme="bingoshow"]{--bs-field-bg:rgba(7,27,120,.55);--bs-field-line:rgba(140,236,255,.45)}
+html[data-theme="bingoshow"] .search-bar input,
+html[data-theme="bingoshow"] .search-bar select,
+html[data-theme="bingoshow"] .auth-modal label,
+html[data-theme="bingoshow"] .password-card label,
+html[data-theme="bingoshow"] .wallet-action form label>div,
+html[data-theme="bingoshow"] .quantity-picker,
+html[data-theme="bingoshow"] .draw-prize-list span,
+html[data-theme="bingoshow"] .wallet-tabs button,
+html[data-theme="bingoshow"] .chat-panel form input{background:var(--bs-field-bg);border:1px solid var(--bs-field-line);border-radius:12px;color:#fff}
+html[data-theme="bingoshow"] .search-bar input,
+html[data-theme="bingoshow"] .search-bar select{height:42px}
+html[data-theme="bingoshow"] .auth-modal label:focus-within,
+html[data-theme="bingoshow"] .password-card label:focus-within,
+html[data-theme="bingoshow"] .wallet-action form label>div:focus-within,
+html[data-theme="bingoshow"] .search-bar input:focus{border-color:var(--bs-cyan);box-shadow:0 0 0 3px rgba(53,229,255,.2);outline:0}
+html[data-theme="bingoshow"] .search-bar label,
+html[data-theme="bingoshow"] .draw-prize-list small{color:#bfe6ff}
+html[data-theme="bingoshow"] .draw-prize-list b{font-size:15px;color:#fff}
+html[data-theme="bingoshow"] .quantity-picker>div{border-color:var(--bs-cyan);border-radius:10px}
+html[data-theme="bingoshow"] .quantity-picker button{background:linear-gradient(180deg,#2a7bff,#1250d0)}
+html[data-theme="bingoshow"] .quantity-picker button:hover{background:linear-gradient(180deg,#3d8bff,#1a5fe6)}
+html[data-theme="bingoshow"] .quantity-picker input{background:rgba(5,20,90,.7);border-color:var(--bs-cyan)}
+html[data-theme="bingoshow"] .quick-quantities button{background:rgba(7,27,120,.6)!important;border-color:var(--bs-field-line)!important;color:#fff}
+html[data-theme="bingoshow"] .quick-quantities button.active{background:linear-gradient(180deg,#fff27a,#ffd342 45%,#f2a300)!important;color:var(--bs-ink)!important;border-color:#fff0a8!important}
+html[data-theme="bingoshow"] .amount-pills button{background:var(--bs-field-bg);border:1px solid var(--bs-field-line);color:#fff}
+html[data-theme="bingoshow"] .amount-pills button:hover{border-color:var(--bs-gold);color:var(--bs-gold)}
+html[data-theme="bingoshow"] .wallet-action form label,
+html[data-theme="bingoshow"] .password-card label{color:#bfe6ff}
+html[data-theme="bingoshow"] .next-draw-copy em{font-size:17px!important}
+html[data-theme="bingoshow"] .wallet-tabs button.active{background:linear-gradient(180deg,#2a7bff,#1250d0);border-color:var(--bs-cyan);box-shadow:0 0 10px rgba(53,229,255,.4)}
+
+/* ---------- cabeçalho das telas internas ---------- */
+html[data-theme="bingoshow"] .inner-hero{padding:30px 0 28px}
+html[data-theme="bingoshow"] .inner-hero .eyebrow{display:inline-flex;padding:4px 18px;border:2px solid var(--bs-cyan);border-radius:999px;background:rgba(7,27,120,.6);color:#fff;font-size:15px;box-shadow:0 0 10px rgba(53,229,255,.45)}
+html[data-theme="bingoshow"] .inner-hero .eyebrow svg{color:var(--bs-gold)}
+html[data-theme="bingoshow"] .inner-hero h1{font-size:50px;font-style:italic;text-shadow:0 4px 0 #071b78}
+html[data-theme="bingoshow"] .inner-hero h1 em{background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #7a3e00)}
+html[data-theme="bingoshow"] .inner-hero>p:last-child{color:#dcefff;font-weight:700}
+
+/* ---------- avisos, vazios, paginação, status ---------- */
+html[data-theme="bingoshow"] .demo-warning{border:1px solid rgba(255,211,66,.7);background:rgba(255,211,66,.14);color:#ffe9a0;border-radius:12px}
+html[data-theme="bingoshow"] .notice{background:rgba(18,146,58,.25);border-color:#4be08a;border-radius:12px}
+html[data-theme="bingoshow"] .empty{color:#dcefff}
+html[data-theme="bingoshow"] .empty>svg{color:var(--bs-cyan)}
+html[data-theme="bingoshow"] .empty h2{font-family:var(--bs-display);font-weight:400;color:#fff}
+html[data-theme="bingoshow"] .pagination button{background:var(--bs-field-bg);border-color:var(--bs-cyan);border-radius:10px;color:#fff}
+html[data-theme="bingoshow"] .pagination button:disabled{opacity:.45}
+html[data-theme="bingoshow"] .status{border-color:var(--bs-gold);background:rgba(255,211,66,.12);font-weight:800}
+html[data-theme="bingoshow"] .ticket-item{border-bottom-color:rgba(140,236,255,.2)}
+html[data-theme="bingoshow"] .ticket-item small,
+html[data-theme="bingoshow"] .muted{color:#bfe6ff}
+html[data-theme="bingoshow"] .user-chip span{display:block;line-height:1.15}
+html[data-theme="bingoshow"] .user-chip small{display:block}
+
+/* ---------- bolas com a arte também nas telas internas ---------- */
+html[data-theme="bingoshow"] .ball{border:0;color:var(--bs-ink);text-shadow:none;font-size:23px;background:center/contain no-repeat url(/assets/bingoshow/ball-blue.webp);box-shadow:none;filter:drop-shadow(0 4px 6px rgba(3,15,80,.35))}
+html[data-theme="bingoshow"] .ball.red{background-image:url(/assets/bingoshow/ball-red.webp)}
+html[data-theme="bingoshow"] .ball.gold{background-image:url(/assets/bingoshow/ball-yellow.webp)}
+html[data-theme="bingoshow"] .ball.purple{background-image:url(/assets/bingoshow/ball-purple.webp)}
+html[data-theme="bingoshow"] .ball.green{background-image:url(/assets/bingoshow/ball-green.webp)}
+/* números de sorteio com 4-5 dígitos (#5587) cabem na face branca */
+html[data-theme="bingoshow"] .ball.digits-4{font-size:14px}
+html[data-theme="bingoshow"] .ball.digits-5{font-size:12px}
+html[data-theme="bingoshow"] .bs-ball.digits-4 b{font-size:.26em}
+html[data-theme="bingoshow"] .bs-ball.digits-5 b{font-size:.21em}
+
+/* ---------- sorteios (/draws) ---------- */
+html[data-theme="bingoshow"] .draw-card h2{font-size:28px}
+html[data-theme="bingoshow"] .draw-card:hover{transform:translateY(-2px);box-shadow:var(--bs-panel-shadow-hover)}
+html[data-theme="bingoshow"] .draw-card>p{color:#bfe6ff}
+
+/* ---------- carteira e perfil ---------- */
+html[data-theme="bingoshow"] .wallet-balance{background:radial-gradient(circle at 85% 15%,rgba(110,220,255,.4),transparent 45%),var(--bs-panel-bg)}
+html[data-theme="bingoshow"] .wallet-balance>strong{background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3e00)}
+html[data-theme="bingoshow"] .wallet-history article{border-bottom-color:rgba(140,236,255,.2)}
+html[data-theme="bingoshow"] .profile-avatar{background:radial-gradient(circle at 35% 25%,#6de8ff,#1462ea 55%,#0a2e9c);border-color:#fff}
+html[data-theme="bingoshow"] .profile-balance{background:var(--bs-field-bg);border-color:var(--bs-field-line);border-radius:14px}
+html[data-theme="bingoshow"] .password-card>svg{color:var(--bs-gold)}
+
+/* ---------- modais (login, compra no ao vivo, pós-sorteio, ganhador) ---------- */
+html[data-theme="bingoshow"] .modal-backdrop{background:rgba(4,14,70,.72);backdrop-filter:blur(6px)}
+/* POS: mais transparente e blur de 5px, para o sorteio continuar visível ao fundo (docs/livepos.md, 3.1) */
+html[data-theme="bingoshow"] .pos-modal-overlay{background:rgba(4,14,70,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+html[data-theme="bingoshow"] .auth-modal,
+html[data-theme="bingoshow"] .pos-modal-content{border:2px solid var(--bs-cyan-line);border-radius:22px;background:radial-gradient(circle at 50% 0,#3b7ff2 0,#1a4ccc 38%,#102d91 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 30px rgba(38,221,255,.45),0 20px 40px rgba(1,9,65,.5)}
+html[data-theme="bingoshow"] .auth-modal .eyebrow{color:var(--bs-gold)}
+html[data-theme="bingoshow"] .auth-modal label>svg{color:var(--bs-cyan)}
+html[data-theme="bingoshow"] .auth-modal input::placeholder{color:#bcd6ff}
+html[data-theme="bingoshow"] .switch-mode{color:#9fe8ff}
+html[data-theme="bingoshow"] .live-buy-list>article{background:var(--bs-field-bg)!important;border:1px solid var(--bs-field-line)!important;border-radius:14px!important}
+html[data-theme="bingoshow"] .live-buy-list .live-buy-total{background:rgba(5,20,90,.6)!important;border-color:var(--bs-cyan)!important}
+html[data-theme="bingoshow"] .winner-overlay{background:rgba(4,14,70,.78)}
+html[data-theme="bingoshow"] .winner-overlay>section{border-color:var(--bs-cyan-line);background:radial-gradient(circle at 50% 0,#3b7ff2,#1a4ccc 40%,#0d2785 100%)}
+html[data-theme="bingoshow"] .winner-overlay article{background:rgba(7,27,120,.55)}
+html[data-theme="bingoshow"] .winner-overlay>section>button{background:var(--bs-field-bg);border-color:var(--bs-cyan)}
+
+/* ---------- chat de suporte ---------- */
+html[data-theme="bingoshow"] .chat-launcher{background:linear-gradient(180deg,#2a7bff,#1250d0);border:2px solid var(--bs-cyan);box-shadow:0 0 14px rgba(53,229,255,.55)}
+html[data-theme="bingoshow"] .chat-panel{background:linear-gradient(160deg,#2148bc,#102d91);border:2px solid var(--bs-cyan-line);border-radius:20px;box-shadow:var(--bs-panel-shadow)}
+html[data-theme="bingoshow"] .chat-panel>header,
+html[data-theme="bingoshow"] .chat-panel form{background:rgba(7,27,120,.55)}
+
+/* ---------- ao vivo (/live) e pós-sorteio (/livepos): só visual ---------- */
+html[data-theme="bingoshow"] .live-title h1{font-style:italic;text-shadow:0 3px 0 #071b78}
+html[data-theme="bingoshow"] .live-title h1 em{background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #7a3e00)}
+html[data-theme="bingoshow"] .live-date{background:var(--bs-field-bg);border-color:var(--bs-cyan-line)}
+html[data-theme="bingoshow"] .live-login{background:linear-gradient(180deg,rgba(33,72,188,.92),rgba(16,45,145,.92));border:2px solid var(--bs-cyan-line);border-radius:14px;box-shadow:0 0 14px rgba(53,229,255,.3);color:#fff;font-weight:700}
+html[data-theme="bingoshow"] .live-login button{font-family:var(--bs-display);font-weight:400;border-radius:999px;padding:7px 20px;background:linear-gradient(180deg,#fff27a,#ffd342 42%,#f2a300);color:#0a2466;border:2px solid #fff0a8}
+html[data-theme="bingoshow"] .live-login.sse-error{background:linear-gradient(180deg,rgba(242,53,50,.35),rgba(150,10,20,.45));border-color:#ff8a7a;border-radius:14px}
+html[data-theme="bingoshow"] .jackpot-live,
+html[data-theme="bingoshow"] .prize-line{border:2px solid var(--bs-cyan-line);border-radius:16px;background:linear-gradient(180deg,#2a7bff,#1250d0 60%,#0f3fb0);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 0 12px rgba(53,229,255,.3)}
+html[data-theme="bingoshow"] .jackpot-live strong{background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a3e00)}
+html[data-theme="bingoshow"] .prize-line strong{font-family:var(--bs-display);font-weight:400}
+html[data-theme="bingoshow"] .number-stage{background:radial-gradient(circle at 50% 45%,#3b8bff,#1a4ccc 50%,#102d91)}
+html[data-theme="bingoshow"] .mega-ball{border-color:#bff6ff;background:radial-gradient(circle at 50% 40%,#2a6ee8,#0d2c9e 68%,#1e9df2);box-shadow:0 0 22px var(--bs-cyan),inset 0 0 30px rgba(0,0,0,.35)}
+html[data-theme="bingoshow"] .mega-ball span{text-shadow:0 7px 0 #071b78}
+html[data-theme="bingoshow"] .next-numbers small{color:#fff}
+html[data-theme="bingoshow"] .next-numbers .ball{font-size:23px}
+html[data-theme="bingoshow"] .balls-counter{background:var(--bs-field-bg);border-color:var(--bs-cyan-line);border-radius:14px}
+html[data-theme="bingoshow"] .players-head{color:var(--bs-gold)}
+html[data-theme="bingoshow"] .player-row{border-radius:10px}
+html[data-theme="bingoshow"] .ball-history span{background:rgba(255,255,255,.08);border-color:rgba(140,236,255,.35);color:#9fc3f5}
+html[data-theme="bingoshow"] .ball-history span.drawn{background:linear-gradient(180deg,#fff7b8,#ffd342 55%,#f2a300);border-color:#fff0a8;color:var(--bs-ink)}
+html[data-theme="bingoshow"] .ball-history span.current{background:radial-gradient(circle at 35% 30%,#ff8a7a,#f23532 55%,#a80c10);border-color:#fff;color:#fff;box-shadow:0 0 12px rgba(255,60,40,.8)}
+html[data-theme="bingoshow"] .bingo-card{border-color:var(--bs-cyan);border-radius:14px;background:#e6f2ff}
+html[data-theme="bingoshow"] .bingo-card>strong{font-family:var(--bs-display);font-weight:400}
+html[data-theme="bingoshow"] .connection{background:rgba(7,27,120,.85);border-color:var(--bs-cyan-line)}
+html[data-theme="bingoshow"] .connection.on{background:rgba(18,146,58,.85);border-color:#4be08a}
+@media(max-width:680px){
+  html[data-theme="bingoshow"] .inner-hero h1{font-size:36px}
+  html[data-theme="bingoshow"] .next-numbers .ball{font-size:17px}
+}
