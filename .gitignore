@@ -5,3 +5,6 @@ node_modules/
 *.local.md
 *.log
 *.tsbuildinfo
+
+# notas internas de infraestrutura (não publicar)
+CONTEXTO.md
