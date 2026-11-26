@@ -1,0 +1,559 @@
+/* bingoshow-pages.css — telas internas do tema `bingoshow` (/draws, /tickets,
+ * e o cabeçalho de /profile e /wallet) no mesmo padrão da tela ao vivo
+ * (bingoshow-live.css, tema "Bingo Show Azul" da TV):
+ *   - fundo da página continua azul; os CARDS passam a ser claros (branco →
+ *     azul-gelo), com contorno azul-claro e faixa azul-escura no topo, para
+ *     alternar claro/escuro e dar profundidade;
+ *   - texto azul-marinho, selos vermelhos, valores em dourado/marinho;
+ *   - títulos de página compactos (não empurram o conteúdo para baixo).
+ *
+ * Escopo `.site-shell` para vencer as regras de bingoshow.css sem !important
+ * (só onde globals.css já usa !important).
+ */
+
+html[data-theme="bingoshow"] .site-shell {
+  --pg-navy: #092f72;
+  --pg-deep: #06245f;
+  --pg-royal: #0757d6;
+  --pg-cyan: #35d6f4;
+  --pg-edge: #92dcf4;
+  --pg-label: #3c6bb0;
+  --pg-gold: #f7c948;
+  --pg-red: #e51d36;
+  --pg-green: #12a150;
+  --pg-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --pg-card: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%);
+  --pg-shadow: 0 10px 24px rgba(3, 20, 70, 0.38), 0 2px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+/* ─── Título das páginas: compacto ─────────────────────────────────────── */
+
+html[data-theme="bingoshow"] .site-shell .inner-hero {
+  padding: 16px 0 14px;
+}
+
+html[data-theme="bingoshow"] .site-shell .inner-hero .eyebrow {
+  padding: 3px 14px;
+  font-size: 12px;
+}
+
+html[data-theme="bingoshow"] .site-shell .inner-hero .eyebrow svg {
+  width: 15px;
+  height: 15px;
+}
+
+html[data-theme="bingoshow"] .site-shell .inner-hero h1 {
+  margin: 6px 0 2px;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.05;
+  text-shadow: 0 3px 0 #071b78;
+}
+
+html[data-theme="bingoshow"] .site-shell .inner-hero h1 em {
+  filter: drop-shadow(0 3px 0 #7a3e00);
+}
+
+html[data-theme="bingoshow"] .site-shell .inner-hero > p:last-child {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+/* ─── Barra de filtro (claro) ───────────────────────────────────────────── */
+
+html[data-theme="bingoshow"] .site-shell .search-bar {
+  min-height: 0;
+  padding: 12px 22px;
+  margin-bottom: 18px;
+  gap: 16px;
+  background: var(--pg-card);
+  border: 2px solid var(--pg-edge);
+  border-radius: 18px;
+  box-shadow: var(--pg-shadow);
+  color: var(--pg-navy);
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar > svg {
+  color: var(--pg-royal);
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar label {
+  color: var(--pg-label);
+  font: 900 12px var(--pg-font);
+  letter-spacing: 1px;
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar input,
+html[data-theme="bingoshow"] .site-shell .search-bar select {
+  height: 40px;
+  min-width: 160px;
+  background: #fff;
+  border: 2px solid var(--pg-edge);
+  border-radius: 10px;
+  color: var(--pg-navy);
+  font: 800 15px var(--pg-font);
+  color-scheme: light;
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar input:focus {
+  border-color: var(--pg-royal);
+  box-shadow: 0 0 0 3px rgba(7, 87, 214, 0.18);
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar > button:not(.btn) {
+  font: 900 14px var(--pg-font);
+  color: var(--pg-red);
+  letter-spacing: 0.5px;
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar .btn-blue {
+  background: linear-gradient(180deg, #2a7bff 0%, var(--pg-royal) 55%, var(--pg-deep) 100%);
+  border: 2px solid var(--pg-edge);
+  box-shadow: 0 4px 0 #04286e, 0 6px 14px rgba(6, 36, 95, 0.35);
+  color: #fff;
+}
+
+html[data-theme="bingoshow"] .site-shell .search-bar .btn-blue svg {
+  color: #fff;
+}
+
+/* ─── Cards de sorteio (/draws) ─────────────────────────────────────────── */
+
+html[data-theme="bingoshow"] .site-shell .cards-grid {
+  gap: 20px;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card {
+  position: relative;
+  padding: 0 20px 20px;
+  overflow: hidden;
+  background: var(--pg-card);
+  border: 2px solid var(--pg-edge);
+  border-radius: 22px;
+  box-shadow: var(--pg-shadow);
+  color: var(--pg-navy);
+  font-family: var(--pg-font);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px rgba(3, 20, 70, 0.45), 0 0 0 2px rgba(53, 214, 244, 0.55);
+}
+
+/* Faixa azul-escura do topo (tag, título e data ficam sobre ela). */
+html[data-theme="bingoshow"] .site-shell .draw-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 112px;
+  background:
+    radial-gradient(circle at 88% 30%, rgba(53, 214, 244, 0.45) 0%, rgba(53, 214, 244, 0) 45%),
+    linear-gradient(180deg, #0d4fc4 0%, #0a3a9c 60%, var(--pg-deep) 100%);
+  border-bottom: 3px solid var(--pg-gold);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.25);
+}
+
+/* Brilho que passa pela faixa. */
+html[data-theme="bingoshow"] .site-shell .draw-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 90px;
+  height: 112px;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140px) skewX(-14deg);
+  animation: pgShine 6s ease-in-out infinite;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card:nth-child(2)::after { animation-delay: 2s; }
+html[data-theme="bingoshow"] .site-shell .draw-card:nth-child(3)::after { animation-delay: 4s; }
+
+@keyframes pgShine {
+  0% { transform: translateX(-140px) skewX(-14deg); }
+  30%, 100% { transform: translateX(620px) skewX(-14deg); }
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card > .ball {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 16px;
+  width: 72px;
+  height: 72px;
+  animation: pgBob 3.4s ease-in-out infinite;
+}
+
+@keyframes pgBob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .live-tag {
+  margin-top: 16px;
+  padding: 3px 10px;
+  background: var(--pg-green);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font: 900 11px var(--pg-font);
+  letter-spacing: 1px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card h2 {
+  margin: 8px 0 2px;
+  padding-right: 80px;
+  font: 900 30px/1 var(--pg-font) !important;
+  letter-spacing: 0.5px;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--pg-deep);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card > p {
+  margin: 0;
+  color: #cfe9ff;
+  font: 700 14px var(--pg-font);
+  letter-spacing: 0.3px;
+}
+
+/* Três prêmios: mini-cards brancos com selo vermelho. */
+html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list {
+  margin: 22px 0 14px;
+  gap: 8px;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list span {
+  align-items: center;
+  padding: 8px 4px 7px;
+  background: #fff;
+  border: 2px solid var(--pg-edge);
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.16);
+  color: var(--pg-navy);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list small {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff4a5d 0%, var(--pg-red) 60%, #b10f25 100%);
+  color: #fff;
+  font: 900 10px var(--pg-font);
+  letter-spacing: 0.5px;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list b {
+  margin-top: 4px;
+  font: 900 18px var(--pg-font) !important;
+  color: var(--pg-navy);
+}
+
+/* Total: faixa azul-escura com valor dourado. */
+html[data-theme="bingoshow"] .site-shell .draw-card .prize {
+  margin: 0 0 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0d4fc4 0%, #0a3a9c 60%, var(--pg-deep) 100%);
+  border: 2px solid var(--pg-cyan);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.3);
+  flex-wrap: wrap;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .prize small {
+  font: 900 15px var(--pg-font);
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .prize strong {
+  font: 900 32px/1 var(--pg-font) !important;
+  color: var(--pg-gold);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: 0 2px 0 #7a4b00, 0 0 14px rgba(247, 201, 72, 0.45);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .prize em {
+  width: 100%;
+  font: 800 13px var(--pg-font);
+  font-style: normal;
+  color: #cfe9ff;
+}
+
+/* Contagem regressiva: card claro com dígitos marinho. */
+html[data-theme="bingoshow"] .site-shell .draw-card .countdown {
+  justify-content: center;
+  margin-bottom: 12px;
+  padding: 6px;
+  background: #fff;
+  border: 2px solid var(--pg-edge);
+  border-radius: 12px;
+  box-shadow: inset 0 2px 4px rgba(9, 47, 114, 0.1);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .countdown b {
+  font: 900 26px var(--pg-font);
+  color: var(--pg-navy);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .countdown span + span::before {
+  color: var(--pg-red);
+  font-weight: 900;
+}
+
+/* Quantidade: texto + seletor na 1ª linha, atalhos (5, 10, 20...) embaixo,
+ * para caber em cards estreitos (3 colunas em 1280px). */
+html[data-theme="bingoshow"] .site-shell .draw-card .quantity-picker {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #e3f3ff;
+  border: 2px solid var(--pg-edge);
+  border-radius: 12px;
+  color: var(--pg-navy);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quantity-picker > span {
+  font: 900 12px/1.1 var(--pg-font) !important;
+  letter-spacing: 0.5px;
+  color: var(--pg-label);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quick-quantities {
+  order: 3;
+  width: 100%;
+  justify-content: center;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quick-quantities button {
+  background: #fff !important;
+  border: 2px solid var(--pg-edge) !important;
+  color: var(--pg-navy) !important;
+  font: 900 12px var(--pg-font) !important;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quick-quantities button.active {
+  background: radial-gradient(circle at 35% 30%, #ff8a96 0%, var(--pg-red) 55%, #8e0a1c 100%) !important;
+  border-color: #fff !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(229, 29, 54, 0.35);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quantity-picker > div:not(.quick-quantities) {
+  border: 2px solid var(--pg-royal);
+  border-radius: 10px;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quantity-picker > div:not(.quick-quantities) button {
+  background: linear-gradient(180deg, #2a7bff 0%, var(--pg-royal) 100%);
+  color: #fff;
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .quantity-picker input {
+  background: #fff;
+  border-color: var(--pg-royal);
+  color: var(--pg-navy);
+  font: 900 18px var(--pg-font);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .purchase-total {
+  margin: 0 0 12px;
+  color: var(--pg-label);
+  font: 800 13px var(--pg-font);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .purchase-total strong {
+  font: 900 20px var(--pg-font);
+  color: var(--pg-red);
+}
+
+html[data-theme="bingoshow"] .site-shell .draw-card .btn-gold {
+  box-shadow: 0 4px 0 #a8720a, 0 8px 16px rgba(6, 36, 95, 0.3);
+}
+
+/* ─── Meus tickets ──────────────────────────────────────────────────────── */
+
+html[data-theme="bingoshow"] .site-shell .ticket-list {
+  min-height: 200px;
+  padding: 10px;
+  background: linear-gradient(180deg, #1667e0 0%, #0a47b5 100%);
+  border: 2px solid var(--pg-edge);
+  border-radius: 20px;
+  box-shadow: var(--pg-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item {
+  /* colunas fixas: todas as linhas alinham, qualquer que seja o status */
+  grid-template-columns: 0.7fr 1.15fr 1.1fr 1fr 0.8fr 0.8fr 160px;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--pg-card);
+  border: 2px solid var(--pg-edge);
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.28);
+  color: var(--pg-navy);
+  font-family: var(--pg-font);
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: pgRowIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item:nth-child(even) {
+  background: linear-gradient(180deg, #eef8ff 0%, #d9eeff 100%);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item:hover {
+  transform: translateX(3px);
+  box-shadow: 0 6px 14px rgba(6, 36, 95, 0.35);
+}
+
+@keyframes pgRowIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item small {
+  font: 900 11px var(--pg-font);
+  letter-spacing: 1px;
+  color: var(--pg-label);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item b {
+  font: 900 18px/1.1 var(--pg-font);
+  color: var(--pg-navy);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item .ti-id b {
+  color: var(--pg-red);
+  font-size: 20px;
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item .ti-draw span {
+  font: 800 13px var(--pg-font);
+  color: var(--pg-label);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item .ti-prize b {
+  color: var(--pg-green);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-win {
+  border-color: var(--pg-gold);
+  background: linear-gradient(180deg, #fffdf2 0%, #fff1c2 100%) !important;
+  box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.5), 0 4px 12px rgba(6, 36, 95, 0.3);
+}
+
+/* Status em selo colorido. */
+html[data-theme="bingoshow"] .site-shell .ticket-item .status {
+  justify-self: end;
+  padding: 5px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font: 900 12px var(--pg-font);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-item .st-pending { background: linear-gradient(180deg, #ffd85c 0%, #e8a90c 100%); color: #4a3300; }
+html[data-theme="bingoshow"] .site-shell .ticket-item .st-done { background: linear-gradient(180deg, #2a7bff 0%, var(--pg-royal) 100%); }
+html[data-theme="bingoshow"] .site-shell .ticket-item .st-cancel { background: #8e9db3; }
+html[data-theme="bingoshow"] .site-shell .ticket-item .st-win { background: linear-gradient(180deg, #22c065 0%, var(--pg-green) 100%); animation: pgWin 1.2s ease-in-out infinite alternate; }
+
+@keyframes pgWin {
+  from { box-shadow: 0 0 0 0 rgba(18, 161, 80, 0.5); }
+  to { box-shadow: 0 0 0 6px rgba(18, 161, 80, 0); }
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-list .empty {
+  color: #dff3ff;
+}
+
+html[data-theme="bingoshow"] .site-shell .ticket-list .loader {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+}
+
+/* Paginação clara. */
+html[data-theme="bingoshow"] .site-shell .pagination span {
+  font: 900 16px var(--pg-font);
+  letter-spacing: 0.5px;
+}
+
+html[data-theme="bingoshow"] .site-shell .pagination button {
+  background: #fff;
+  border: 2px solid var(--pg-edge);
+  color: var(--pg-navy);
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.3);
+}
+
+/* ─── Responsivo ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  html[data-theme="bingoshow"] .site-shell .ticket-item {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html[data-theme="bingoshow"] .site-shell .ticket-item .status {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 680px) {
+  html[data-theme="bingoshow"] .site-shell .inner-hero {
+    padding: 10px 0 10px;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .inner-hero h1 {
+    font-size: 26px;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .inner-hero > p:last-child {
+    font-size: 13px;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .search-bar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .search-bar input {
+    min-width: 0;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .draw-card h2 {
+    font-size: 26px !important;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .ticket-item {
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="bingoshow"] .site-shell .draw-card::after,
+  html[data-theme="bingoshow"] .site-shell .draw-card > .ball,
+  html[data-theme="bingoshow"] .site-shell .ticket-item,
+  html[data-theme="bingoshow"] .site-shell .ticket-item .st-win {
+    animation: none;
+  }
+}

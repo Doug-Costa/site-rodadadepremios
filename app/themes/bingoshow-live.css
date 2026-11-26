@@ -1,0 +1,1695 @@
+/* bingoshow-live.css — tela /live do tema `bingoshow` com o visual do tema
+ * "Bingo Show Azul" da TV (bingo-tv-marcola: azul/AzulDraw.module.css,
+ * azul/AzulBackground.module.css, azul/CouponsTableAzul.module.css).
+ *
+ * Mesmas cores, fonte (Barlow Condensed 900), assets (troféu, cartelas, globo)
+ * e peças (palco claro com raios, arco de luzes, bola branca com anel vermelho,
+ * cards brancos de prêmio, quadro de 90 bolas colorido, cupons em cards).
+ *
+ * Diferenças por ser site e não TV:
+ *   - layout fluido (desktop 3 colunas, tablet 2, celular 1) em vez do palco
+ *     fixo de 1920×1080; o tamanho da arena sai de --arena;
+ *   - animações mais ricas e contínuas (luzes em sequência, explosão de luz a
+ *     cada bola, troféu e artes flutuando, brilho nas estrelas do fundo...);
+ *   - tudo desliga com prefers-reduced-motion.
+ *
+ * Componente: components/azul-live.tsx. Classes com prefixo az-.
+ */
+
+.azul-live {
+  --az-navy: #092f72;
+  --az-deep: #06245f;
+  --az-royal: #0757d6;
+  --az-vivid: #0c8fe8;
+  --az-cyan: #35d6f4;
+  --az-ice: #eafbff;
+  --az-edge: #92dcf4;
+  --az-gold: #f7c948;
+  --az-red: #e51d36;
+  --az-green: #12a150;
+  --az-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  position: relative;
+  font-family: var(--az-font);
+  color: var(--az-navy);
+  padding: 6px 0 20px;
+}
+
+.azul-live *,
+.azul-live *::before,
+.azul-live *::after {
+  box-sizing: border-box;
+}
+
+.azul-live img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ─── Fundo da página (/live usa .live-ambient) ─────────────────────────── */
+
+html[data-theme="bingoshow"] .ambient.live-ambient {
+  background:
+    radial-gradient(ellipse 40% 42% at 50% 42%, rgba(53, 214, 244, 0.55) 0%, rgba(53, 214, 244, 0) 100%),
+    radial-gradient(circle at 50% 10%, rgba(234, 251, 255, 0.5) 0%, rgba(234, 251, 255, 0) 32%),
+    radial-gradient(circle at 8% 88%, rgba(12, 143, 232, 0.45) 0%, rgba(12, 143, 232, 0) 34%),
+    radial-gradient(circle at 92% 84%, rgba(53, 214, 244, 0.25) 0%, rgba(53, 214, 244, 0) 30%),
+    linear-gradient(180deg, #0c8fe8 0%, #0757d6 46%, #06245f 100%);
+}
+
+/* Raios saindo do topo, girando bem devagar. */
+html[data-theme="bingoshow"] .ambient.live-ambient::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -40vmax;
+  width: 160vmax;
+  height: 160vmax;
+  margin-left: -80vmax;
+  opacity: 0.22;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.4) 0deg 2deg, rgba(255, 255, 255, 0) 2deg 16deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0) 55%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0) 55%);
+  animation: azSpin 160s linear infinite;
+}
+
+/* Brilhos pontuais + contornos de bolas de bingo bem sutis. */
+html[data-theme="bingoshow"] .ambient.live-ambient::after {
+  background-image:
+    radial-gradient(circle, rgba(234, 251, 255, 0.9) 1px, rgba(234, 251, 255, 0) 1.8px),
+    radial-gradient(circle, rgba(234, 251, 255, 0) 0, rgba(234, 251, 255, 0) 21px, rgba(234, 251, 255, 0.5) 22px, rgba(234, 251, 255, 0.5) 24px, rgba(234, 251, 255, 0) 25px);
+  background-size: 92px 92px, 168px 168px;
+  background-position: 0 0, 40px 30px;
+  opacity: 0.22;
+  animation: azTwinkleBg 6s ease-in-out infinite alternate;
+}
+
+html[data-theme="bingoshow"] .ambient.live-ambient i {
+  display: block;
+  width: 160px;
+  height: 160px;
+  filter: none;
+  opacity: 0.18;
+  background: radial-gradient(circle at 38% 34%, rgba(234, 251, 255, 0.95) 0%, rgba(146, 220, 244, 0.45) 38%, rgba(146, 220, 244, 0) 70%);
+  animation: azBokeh 12s ease-in-out infinite alternate;
+}
+
+html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(1) { left: 3%; top: 18%; }
+html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(2) { right: 2%; left: auto; top: 34%; width: 200px; height: 200px; animation-delay: -4s; }
+html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; bottom: -6%; top: auto; width: 260px; height: 260px; opacity: 0.1; animation-delay: -8s; }
+
+@keyframes azBokeh {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(24px, -30px) scale(1.15); }
+}
+
+@keyframes azTwinkleBg {
+  from { opacity: 0.14; }
+  to { opacity: 0.3; }
+}
+
+/* ─── Cabeçalho ─────────────────────────────────────────────────────────── */
+
+.azul-live .az-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.azul-live .az-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 6px;
+}
+
+.azul-live .az-title h1 {
+  margin: 0;
+  font: italic 900 42px/1 var(--az-font);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 3px 0 var(--az-deep), 0 0 18px rgba(53, 214, 244, 0.6);
+  white-space: nowrap;
+}
+
+.azul-live .az-title h1 em {
+  font-style: italic;
+  color: var(--az-gold);
+  text-shadow: 0 3px 0 #7a4b00, 0 0 18px rgba(247, 201, 72, 0.5);
+}
+
+.azul-live .az-live-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--az-red);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 0 rgba(229, 29, 54, 0.7);
+  animation: azLiveDot 1.4s ease-out infinite;
+}
+
+@keyframes azLiveDot {
+  0% { box-shadow: 0 0 0 0 rgba(229, 29, 54, 0.75); }
+  100% { box-shadow: 0 0 0 14px rgba(229, 29, 54, 0); }
+}
+
+.azul-live .az-infos {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Cards claros do topo (relógio, sorteio, valor, hora). */
+.azul-live .az-info {
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.28), inset 0 -3px 0 rgba(146, 220, 244, 0.35);
+  white-space: nowrap;
+}
+
+.azul-live .az-info-label {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: #3c6bb0;
+}
+
+.azul-live .az-info-value {
+  margin-top: 3px;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--az-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.azul-live .az-clock .az-info-value {
+  color: var(--az-royal);
+}
+
+.azul-live .az-buy {
+  margin-left: auto;
+}
+
+.azul-live .az-header-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.azul-live .az-bubbles {
+  position: relative;
+  width: 226px;
+  height: 70px;
+  flex: none;
+  pointer-events: none;
+}
+
+.azul-live .az-bubble {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--s) * 0.42);
+  font-weight: 900;
+  color: var(--az-royal);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, rgba(234, 251, 255, 0.88) 40%, rgba(146, 220, 244, 0.55) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 14px rgba(53, 214, 244, 0.6), inset 0 -4px 8px rgba(7, 87, 214, 0.18);
+  animation: azFloat 4.6s ease-in-out var(--d, 0ms) infinite alternate;
+}
+
+@keyframes azFloat {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(10px) rotate(6deg); }
+}
+
+.azul-live .az-sound {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #3fa0ff 0%, var(--az-royal) 55%, var(--az-deep) 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 0 14px rgba(53, 214, 244, 0.55);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.azul-live .az-sound:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 22px rgba(53, 214, 244, 0.85);
+}
+
+.azul-live .az-sound svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Botão "Comprar ticket" (LiveNextDraw), no visual do tema. */
+.azul-live .az-buy .next-draw-trigger {
+  width: auto !important;
+  min-width: 270px;
+  height: 64px !important;
+  display: grid !important;
+  grid-template-columns: 34px auto auto !important;
+  grid-template-rows: auto !important;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 14px !important;
+  border-radius: 16px !important;
+  border: 2px solid #fff3b0 !important;
+  background: linear-gradient(180deg, #ffe46b 0%, var(--az-gold) 45%, #e0a10e 100%) !important;
+  box-shadow: 0 5px 0 #a8720a, 0 8px 18px rgba(6, 36, 95, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.6) !important;
+  color: var(--az-navy) !important;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s;
+}
+
+.azul-live .az-buy .next-draw-trigger::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 70px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-120px) skewX(-14deg);
+  animation: azBtnShine 3.2s ease-in-out infinite;
+}
+
+@keyframes azBtnShine {
+  0% { transform: translateX(-120px) skewX(-14deg); }
+  45%, 100% { transform: translateX(420px) skewX(-14deg); }
+}
+
+.azul-live .az-buy .next-draw-trigger:hover {
+  transform: translateY(-2px);
+}
+
+.azul-live .az-buy .next-draw-trigger > svg {
+  grid-row: auto !important;
+  width: 30px !important;
+  height: 30px !important;
+  color: var(--az-navy) !important;
+  filter: none !important;
+}
+
+.azul-live .az-buy .next-draw-copy {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1;
+}
+
+.azul-live .az-buy .next-draw-copy em {
+  font: 900 22px/1 var(--az-font) !important;
+  font-style: normal !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase;
+  color: var(--az-navy) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  position: static !important;
+  padding: 0 !important;
+}
+
+.azul-live .az-buy .next-draw-copy span b {
+  font: 800 13px/1.2 var(--az-font) !important;
+  color: #5a4300 !important;
+}
+
+.azul-live .az-buy .next-draw-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.azul-live .az-buy .next-draw-timer small {
+  font: 900 10px/1 var(--az-font);
+  letter-spacing: 1px;
+  color: #6b4f00;
+}
+
+.azul-live .az-buy .countdown {
+  display: flex;
+  gap: 3px;
+  padding: 3px 8px !important;
+  border: 0 !important;
+  border-radius: 9px;
+  background: var(--az-navy) !important;
+}
+
+.azul-live .az-buy .countdown span {
+  position: relative;
+  min-width: 0 !important;
+}
+
+.azul-live .az-buy .countdown span + span::before {
+  content: ":";
+  position: static !important;
+  margin-right: 2px;
+  font: 900 16px/1 var(--az-font);
+  color: #fff;
+}
+
+.azul-live .az-buy .countdown b {
+  font: 900 18px/1 var(--az-font) !important;
+  color: #fff !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Avisos (login, conexão) dentro da tela azul. */
+.azul-live .live-login,
+.azul-live .live-waiting {
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 2px solid var(--az-edge);
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+  color: var(--az-navy);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.28);
+  font-family: var(--az-font);
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.azul-live .live-login svg {
+  color: var(--az-red);
+}
+
+.azul-live .live-login button {
+  font: 900 18px var(--az-font);
+  letter-spacing: 0.5px;
+  color: var(--az-navy);
+  background: linear-gradient(180deg, #ffe46b 0%, var(--az-gold) 50%, #e0a10e 100%);
+  border: 2px solid #fff3b0;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #a8720a;
+}
+
+.azul-live .live-waiting h2 {
+  font: 900 22px var(--az-font);
+  color: var(--az-navy);
+}
+
+/* ─── Corpo ─────────────────────────────────────────────────────────────── */
+
+.azul-live .az-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.6fr) minmax(310px, 1.05fr);
+  grid-template-areas:
+    "prizes stage coupons"
+    "board board coupons"
+    "cards cards cards";
+  gap: 14px;
+  align-items: stretch;
+}
+
+.azul-live .az-prizes { grid-area: prizes; }
+.azul-live .az-stage { grid-area: stage; }
+.azul-live .az-coupons { grid-area: coupons; }
+.azul-live .az-board { grid-area: board; }
+.azul-live .az-mycards { grid-area: cards; }
+
+/* ─── Prêmios ───────────────────────────────────────────────────────────── */
+
+.azul-live .az-prizes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.azul-live .az-jackpot {
+  position: relative;
+  min-height: 128px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px 8px 4px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(247, 201, 72, 0.35) 0%, rgba(247, 201, 72, 0) 40%),
+    linear-gradient(180deg, #0d4fc4 0%, #0a3a9c 55%, var(--az-deep) 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 6px 14px rgba(6, 36, 95, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.azul-live .az-jackpot-live {
+  border-color: var(--az-gold);
+  box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.4), 0 0 22px rgba(247, 201, 72, 0.45), 0 6px 14px rgba(6, 36, 95, 0.4);
+}
+
+.azul-live .az-trophy {
+  height: clamp(84px, 7.4vw, 112px);
+  width: auto;
+  flex: none;
+  margin-right: 4px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  animation: azBob 3.2s ease-in-out infinite;
+}
+
+@keyframes azBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+.azul-live .az-jackpot-text {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.azul-live .az-jackpot-label {
+  color: #fff;
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.azul-live .az-jackpot-value {
+  margin-top: 8px;
+  font-size: clamp(26px, 2.5vw, 46px);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--az-gold);
+  text-shadow: 0 2px 0 #7a4b00, 0 3px 6px rgba(0, 0, 0, 0.45), 0 0 18px rgba(247, 201, 72, 0.45);
+  animation: azValueIn 600ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+@keyframes azValueIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.azul-live .az-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 120px;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-160px) skewX(-12deg);
+  animation: azShine 5s ease-in-out 1s infinite;
+}
+
+@keyframes azShine {
+  0% { transform: translateX(-160px) skewX(-12deg); }
+  35%, 100% { transform: translateX(620px) skewX(-12deg); }
+}
+
+.azul-live .az-prize {
+  position: relative;
+  min-height: 84px;
+  flex: 1;
+  display: grid;
+  /* rótulo do tamanho do selo (CARTELA CHEIA inteiro); o valor ocupa o resto */
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.28);
+  transition: background 0.4s, opacity 0.4s;
+}
+
+.azul-live .az-prize-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.azul-live .az-prize-tag {
+  display: block;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ff4a5d 0%, var(--az-red) 60%, #b10f25 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(120, 0, 20, 0.35);
+  color: #fff;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.azul-live .az-prize-status {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--az-navy);
+  white-space: nowrap;
+}
+
+.azul-live .az-prize-value {
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid rgba(146, 220, 244, 0.9);
+  box-shadow: inset 0 2px 4px rgba(9, 47, 114, 0.12);
+  color: var(--az-navy);
+  font-size: clamp(18px, 1.7vw, 32px);
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Prêmio em disputa: card azul-royal, valor vermelho com texto dourado e pulso. */
+.azul-live .az-prize-active {
+  background: linear-gradient(180deg, #0d4fc4 0%, #0a3a9c 60%, var(--az-deep) 100%);
+  border-color: var(--az-cyan);
+  box-shadow: 0 0 0 2px rgba(53, 214, 244, 0.35), 0 6px 14px rgba(6, 36, 95, 0.45);
+}
+
+.azul-live .az-prize-active .az-prize-status {
+  color: #fff;
+}
+
+.azul-live .az-prize-active::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  border: 3px solid var(--az-cyan);
+  pointer-events: none;
+  animation: azPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes azPulse {
+  from { opacity: 0.15; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.012); }
+}
+
+.azul-live .az-prize-active .az-prize-value {
+  background: linear-gradient(180deg, #ff4a5d 0%, var(--az-red) 55%, #a50d22 100%);
+  border-color: var(--az-gold);
+  color: var(--az-gold);
+  text-shadow: 0 2px 0 #6b0010;
+  box-shadow: 0 2px 6px rgba(120, 0, 20, 0.4);
+}
+
+/* Prêmio concluído: apagado e fosco. */
+.azul-live .az-prize-done {
+  background: #d6e1ee;
+  border-color: rgba(146, 170, 200, 0.6);
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+.azul-live .az-prize-done .az-prize-tag {
+  background: #8e9db3;
+  border-color: #c9d3e0;
+  box-shadow: none;
+}
+
+.azul-live .az-prize-done .az-prize-status {
+  color: #3f7a59;
+}
+
+.azul-live .az-prize-done .az-prize-value {
+  background: #e6edf5;
+  border-color: rgba(146, 170, 200, 0.6);
+  box-shadow: none;
+  color: #5f7290;
+}
+
+.azul-live .az-mini {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+.azul-live .az-mini-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.28);
+  min-width: 0;
+}
+
+.azul-live .az-mini-card span {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #3c6bb0;
+  white-space: nowrap;
+}
+
+.azul-live .az-mini-card b {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--az-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Palco ─────────────────────────────────────────────────────────────── */
+
+.azul-live .az-stage {
+  --arena: clamp(240px, 21vw, 340px);
+  --cx: 45%;
+  --top: 66px;
+
+  position: relative;
+  min-width: 0;
+  min-height: calc(var(--arena) + 200px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at var(--cx) calc(var(--top) + var(--arena) / 2), #ffffff 0%, #d4f4ff 22%, #8fd8f8 52%, #4aaeee 82%, #2f8fe0 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 6px 16px rgba(6, 36, 95, 0.38), inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 30px rgba(53, 214, 244, 0.35);
+}
+
+/* Raios ciano saindo de trás da bola, girando. */
+.azul-live .az-rays {
+  position: absolute;
+  left: var(--cx);
+  top: calc(var(--top) + var(--arena) / 2);
+  width: calc(var(--arena) * 3.2);
+  height: calc(var(--arena) * 3.2);
+  margin: calc(var(--arena) * -1.6) 0 0 calc(var(--arena) * -1.6);
+  opacity: 0.55;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(53, 214, 244, 0.55) 0deg 5deg, rgba(234, 251, 255, 0.4) 5deg 7deg, rgba(53, 214, 244, 0) 7deg 15deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 16%, rgba(0, 0, 0, 0) 48%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 16%, rgba(0, 0, 0, 0) 48%);
+  animation: azSpin 60s linear infinite;
+}
+
+@keyframes azSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Estrelinhas piscando no palco. */
+.azul-live .az-stage-sparkles i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #fff 50%, rgba(255, 255, 255, 0) 100%) center / 100% 2px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #fff 50%, rgba(255, 255, 255, 0) 100%) center / 2px 100% no-repeat,
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 24%);
+  animation: azSparkle 2.4s ease-in-out infinite;
+}
+
+.azul-live .az-stage-sparkles i:nth-child(1) { left: 10%; top: 22%; animation-delay: 0s; }
+.azul-live .az-stage-sparkles i:nth-child(2) { left: 22%; top: 56%; animation-delay: -0.6s; width: 16px; height: 16px; }
+.azul-live .az-stage-sparkles i:nth-child(3) { left: 70%; top: 18%; animation-delay: -1.2s; }
+.azul-live .az-stage-sparkles i:nth-child(4) { left: 64%; top: 64%; animation-delay: -1.8s; width: 18px; height: 18px; }
+.azul-live .az-stage-sparkles i:nth-child(5) { left: 36%; top: 10%; animation-delay: -0.9s; width: 14px; height: 14px; }
+
+@keyframes azSparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+.azul-live .az-stage-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  padding-right: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--az-navy);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.azul-live .az-star {
+  color: var(--az-red);
+  font-size: 0.75em;
+  margin: 0 10px;
+  display: inline-block;
+  animation: azStarSpin 4s ease-in-out infinite;
+}
+
+@keyframes azStarSpin {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.25); }
+}
+
+/* Últimas bolas: coluna à direita. */
+.azul-live .az-last {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.azul-live .az-last-label {
+  padding-left: 12px;
+  border-left: 2px solid rgba(9, 47, 114, 0.25);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--az-navy);
+}
+
+.azul-live .az-last-balls {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.azul-live .az-gball {
+  --g: clamp(48px, 4.4vw, 74px);
+  width: var(--g);
+  height: var(--g);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--g) * 0.44);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, var(--hi) 14%, var(--mid) 52%, var(--low) 100%);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.4);
+}
+
+.azul-live .az-gball-enter {
+  animation: azSlideIn 560ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes azSlideIn {
+  from { transform: translate(-120px, 40px) scale(0.5) rotate(-180deg); opacity: 0; }
+  to { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+.azul-live .az-g-gold { --hi: #fff1a8; --mid: #f7c948; --low: #b9800b; color: var(--az-navy); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+.azul-live .az-g-blue { --hi: #7cc4ff; --mid: #0757d6; --low: #04286e; }
+.azul-live .az-g-red { --hi: #ff8a96; --mid: #e51d36; --low: #8e0a1c; }
+
+/* Arena: halo, arco de luzes, anel girando e a bola grande. */
+.azul-live .az-arena {
+  position: absolute;
+  left: var(--cx);
+  top: var(--top);
+  width: var(--arena);
+  height: var(--arena);
+  margin-left: calc(var(--arena) / -2);
+  z-index: 2;
+}
+
+.azul-live .az-glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(53, 214, 244, 0.75) 0%, rgba(53, 214, 244, 0.3) 45%, rgba(53, 214, 244, 0) 70%);
+  animation: azGlow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes azGlow {
+  from { opacity: 0.55; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+.azul-live .az-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 251, 255, 0) 0%, rgba(234, 251, 255, 0) 76%, rgba(234, 251, 255, 0.8) 84%, rgba(53, 214, 244, 0.45) 92%, rgba(53, 214, 244, 0) 100%);
+}
+
+.azul-live .az-lights {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+/* Cada luz gira a partir do centro da arena; acendem em sequência (chase). */
+.azul-live .az-light {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: rotate(var(--a)) translateY(calc(var(--arena) / -2 - 16px));
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #eafbff 45%, rgba(53, 214, 244, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 8px rgba(53, 214, 244, 0.9);
+  animation: azChase 1.8s ease-in-out calc(var(--i) * 78ms) infinite;
+}
+
+.azul-live .az-light-gold {
+  background: radial-gradient(circle at 40% 35%, #fff7d6 0%, #f7c948 55%, #c48f12 100%);
+  border-color: #fff2b8;
+  box-shadow: 0 0 10px rgba(247, 201, 72, 0.95);
+}
+
+@keyframes azChase {
+  0%, 100% { opacity: 0.4; }
+  20% { opacity: 1; }
+}
+
+.azul-live .az-halo-spin {
+  position: absolute;
+  inset: 4.4%;
+  border-radius: 50%;
+  border: 4px dashed rgba(247, 201, 72, 0.9);
+  animation: azSpin 18s linear infinite;
+}
+
+.azul-live .az-big-ball {
+  position: absolute;
+  inset: 9.4%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--arena) * 0.022);
+  background: #fff;
+  border: calc(var(--arena) * 0.044) solid var(--az-red);
+  box-shadow: 0 8px 20px rgba(6, 36, 95, 0.45), inset 0 -8px 16px rgba(9, 47, 114, 0.15);
+}
+
+.azul-live .az-big-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: calc(var(--arena) * 0.02) solid var(--az-royal);
+  background: radial-gradient(circle at 36% 30%, #ffffff 0%, #ffffff 52%, #e3edf8 80%, #c3d3e6 100%);
+}
+
+.azul-live .az-big-number {
+  font-size: calc(var(--arena) * 0.4);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--az-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Entrada da bola: rola do globo até o centro e assenta com um quique. */
+.azul-live .az-ball-pop {
+  animation: azBallIn 820ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+@keyframes azBallIn {
+  0% { transform: translate(calc(var(--arena) * 0.9), calc(var(--arena) * 0.42)) scale(0.28) rotate(260deg); opacity: 0; }
+  60% { transform: translate(0, 0) scale(1.1) rotate(-10deg); opacity: 1; }
+  80% { transform: scale(0.96) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Explosão de luz quando sai uma bola nova. */
+.azul-live .az-burst {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 6px solid rgba(247, 201, 72, 0.95);
+  box-shadow: 0 0 30px rgba(247, 201, 72, 0.9), inset 0 0 30px rgba(255, 255, 255, 0.8);
+  animation: azBurst 900ms ease-out 420ms both;
+}
+
+@keyframes azBurst {
+  0% { transform: scale(0.85); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* Cartelas e globo nos cantos de baixo, balançando devagar. */
+.azul-live .az-cards-art,
+.azul-live .az-globe-art {
+  position: absolute;
+  bottom: 12px;
+  height: auto;
+  z-index: 1;
+  filter: drop-shadow(0 8px 12px rgba(6, 36, 95, 0.35));
+}
+
+.azul-live .az-cards-art {
+  left: 10px;
+  width: clamp(96px, 10vw, 168px);
+  transform-origin: 50% 100%;
+  animation: azSwayL 4.4s ease-in-out infinite alternate;
+}
+
+.azul-live .az-globe-art {
+  right: 10px;
+  width: clamp(86px, 8.6vw, 146px);
+  transform-origin: 50% 100%;
+  animation: azSwayR 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes azSwayL {
+  from { transform: rotate(5deg) translateY(0); }
+  to { transform: rotate(9deg) translateY(-6px); }
+}
+
+@keyframes azSwayR {
+  from { transform: rotate(-5deg) translateY(0); }
+  to { transform: rotate(-9deg) translateY(-6px); }
+}
+
+/* Faixa branca: bola sorteada + progresso. */
+.azul-live .az-count {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 3;
+}
+
+.azul-live .az-count-ball {
+  position: relative;
+  z-index: 1;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ff8a96 0%, var(--az-red) 50%, #8e0a1c 100%);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.35);
+  color: #fff;
+  font-size: 27px;
+  font-weight: 900;
+  animation: azCountPop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+@keyframes azCountPop {
+  from { transform: scale(0.5) rotate(-90deg); }
+  to { transform: scale(1) rotate(0deg); }
+}
+
+.azul-live .az-count-text {
+  margin-left: -18px;
+  padding: 9px 22px 9px 30px;
+  border-radius: 0 26px 26px 0;
+  background: linear-gradient(180deg, #ffffff 0%, #e3f3ff 100%);
+  border: 2px solid var(--az-edge);
+  font-size: 23px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: var(--az-navy);
+  white-space: nowrap;
+}
+
+.azul-live .az-count-progress {
+  margin-left: 12px;
+  font-style: normal;
+  color: var(--az-red);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Quadro das 90 bolas ───────────────────────────────────────────────── */
+
+.azul-live .az-board,
+.azul-live .az-mycards {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 16px 14px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(234, 251, 255, 0.97) 0%, rgba(205, 236, 255, 0.95) 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 6px 16px rgba(6, 36, 95, 0.35);
+}
+
+.azul-live .az-board-title {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--az-navy);
+  white-space: nowrap;
+}
+
+.azul-live .az-board-star {
+  color: var(--az-gold);
+  font-size: 0.8em;
+  margin: 0 12px;
+  text-shadow: 0 1px 0 #9a6a00;
+  display: inline-block;
+  animation: azStarSpin 5s ease-in-out infinite;
+}
+
+.azul-live .az-grid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 8px 6px;
+  justify-items: center;
+}
+
+.azul-live .az-cell {
+  width: 100%;
+  max-width: 50px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(13px, 1.25vw, 22px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--az-navy);
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f4f8fd 40%, #d5e1ee 100%);
+  border: 1px solid rgba(9, 47, 114, 0.18);
+  box-shadow: 0 2px 3px rgba(6, 36, 95, 0.22);
+  transition: transform 0.2s;
+}
+
+.azul-live .az-cell-red {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 34% 28%, #ffb1b9 0%, #ff4a5d 18%, var(--az-red) 55%, #8e0a1c 100%);
+  border-color: rgba(142, 10, 28, 0.6);
+}
+
+.azul-live .az-cell-blue {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 34% 28%, #a9d8ff 0%, #2f8cff 18%, var(--az-royal) 55%, #04286e 100%);
+  border-color: rgba(4, 40, 110, 0.6);
+}
+
+/* Bola branca com anel vermelho e azul (como a bola grande). */
+.azul-live .az-cell-ring {
+  background: radial-gradient(circle, #fff 0, #fff 56%, var(--az-royal) 58%, var(--az-royal) 68%, #fff 70%);
+  border: 3px solid var(--az-red);
+}
+
+/* Bola que acabou de sair: anel dourado pulsando. */
+.azul-live .az-cell-current {
+  position: relative;
+  z-index: 1;
+  color: var(--az-navy);
+  text-shadow: none;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #fff6d1 50%, #f3d77a 100%);
+  border: 3px solid var(--az-gold);
+  box-shadow: 0 0 0 3px rgba(247, 201, 72, 0.45), 0 0 14px rgba(247, 201, 72, 0.9);
+  animation: azCellPop 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both, azCellGlow 1.2s ease-in-out 700ms infinite alternate;
+}
+
+@keyframes azCellPop {
+  0% { transform: scale(1.8); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes azCellGlow {
+  from { box-shadow: 0 0 0 3px rgba(247, 201, 72, 0.35), 0 0 8px rgba(247, 201, 72, 0.6); }
+  to { box-shadow: 0 0 0 5px rgba(247, 201, 72, 0.55), 0 0 20px rgba(247, 201, 72, 1); }
+}
+
+/* ─── Cupons (CARTELA / JOGADOR / FALTAM) ───────────────────────────────── */
+
+.azul-live .az-coupons {
+  --cols: 100px minmax(0, 1fr) auto;
+  min-width: 0;
+  /* Desktop: ocupa a altura das linhas do palco + quadro sem aumentá-las
+   * (height 0 + min-height 100%); a lista rola por dentro. */
+  height: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 10px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #1667e0 0%, #0a47b5 100%);
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 6px 16px rgba(6, 36, 95, 0.38);
+}
+
+.azul-live .az-coupons-head {
+  position: relative;
+  flex: none;
+  height: 50px;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 10px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(6, 36, 95, 0.6);
+  border-bottom: 2px solid rgba(234, 251, 255, 0.35);
+  margin-bottom: 8px;
+}
+
+.azul-live .az-coupons-head span:last-child {
+  text-align: right;
+}
+
+.azul-live .az-coupons-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--az-edge) transparent;
+}
+
+.azul-live .az-coupon {
+  flex: none;
+  min-height: 58px;
+  padding: 6px 14px;
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 10px;
+  align-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #e2f1ff 100%);
+  border: 1px solid var(--az-edge);
+  border-radius: 13px;
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.3);
+  animation: azRowIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--i) * 40ms) both;
+}
+
+@keyframes azRowIn {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.azul-live .az-coupon-near {
+  border-color: rgba(247, 201, 72, 0.9);
+  box-shadow: 0 3px 8px rgba(6, 36, 95, 0.3), 0 0 0 1px rgba(247, 201, 72, 0.5);
+}
+
+.azul-live .az-coupon-critical {
+  border-color: var(--az-gold);
+  background: linear-gradient(180deg, #fffdf2 0%, #fff1c2 100%);
+  animation: azRowIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both, azCritical 1s ease-in-out 420ms infinite alternate;
+}
+
+@keyframes azCritical {
+  from { box-shadow: 0 3px 8px rgba(6, 36, 95, 0.3), 0 0 0 2px rgba(247, 201, 72, 0.5); }
+  to { box-shadow: 0 3px 8px rgba(6, 36, 95, 0.3), 0 0 0 4px rgba(247, 201, 72, 0.9), 0 0 18px rgba(247, 201, 72, 0.8); }
+}
+
+.azul-live .az-coupon-id {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--az-red);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.azul-live .az-coupon-player {
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--az-navy);
+  text-transform: uppercase;
+  overflow: hidden;
+  /* nome longo quebra em até 2 linhas em vez de cortar com "..." */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.azul-live .az-coupon-player small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #3c6bb0;
+}
+
+.azul-live .az-coupon-missing {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.azul-live .az-coupon-missing i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--az-navy);
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #fff6d1 50%, #f3d77a 100%);
+  border: 2px solid var(--az-gold);
+  box-shadow: 0 2px 3px rgba(6, 36, 95, 0.25);
+}
+
+.azul-live .az-coupon-missing .az-coupon-left {
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ff8a96 0%, var(--az-red) 50%, #8e0a1c 100%);
+  border-color: #fff;
+}
+
+.azul-live .az-coupons-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.azul-live .az-coupons-empty img {
+  width: 150px;
+  opacity: 0.9;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+  animation: azBob 3.6s ease-in-out infinite;
+}
+
+.azul-live .az-coupons-empty p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #dff3ff;
+}
+
+/* ─── Minhas cartelas ───────────────────────────────────────────────────── */
+
+.azul-live .az-mycards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.azul-live .az-ticket {
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 2px solid var(--az-edge);
+  box-shadow: 0 4px 10px rgba(6, 36, 95, 0.22);
+}
+
+.azul-live .az-ticket-urgent {
+  border-color: var(--az-gold);
+  animation: azCritical 1s ease-in-out infinite alternate;
+}
+
+.azul-live .az-ticket header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #1667e0 0%, #0a47b5 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.azul-live .az-ticket header span {
+  color: var(--az-gold);
+}
+
+.azul-live .az-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.azul-live .az-ticket-grid span {
+  aspect-ratio: 1.25;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--az-navy);
+  background: #eef6ff;
+  border: 1px solid rgba(9, 47, 114, 0.15);
+}
+
+.azul-live .az-ticket-grid .az-hit {
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #ffb1b9 0%, #ff4a5d 18%, var(--az-red) 55%, #8e0a1c 100%);
+  border-color: rgba(142, 10, 28, 0.6);
+  animation: azCellPop 500ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.azul-live .az-ticket-grid .az-free {
+  color: var(--az-gold);
+  background: var(--az-navy);
+}
+
+.azul-live .az-more {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 2px solid var(--az-edge);
+  background: linear-gradient(180deg, #1667e0 0%, #0a47b5 100%);
+  color: #fff;
+  font: 900 16px var(--az-font);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+/* Selo de conexão no canto. */
+html[data-theme="bingoshow"] .azul-live ~ .connection,
+html[data-theme="bingoshow"] .connection {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Responsivo ────────────────────────────────────────────────────────── */
+
+/* Tablet / notebook pequeno: palco em cima, prêmios e cupons lado a lado. */
+@media (max-width: 1199px) {
+  .azul-live .az-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "stage stage"
+      "prizes coupons"
+      "board board"
+      "cards cards";
+  }
+
+  .azul-live .az-stage {
+    --arena: clamp(240px, 36vw, 330px);
+  }
+
+  .azul-live .az-coupons {
+    height: auto;
+    min-height: 320px;
+    max-height: 560px;
+  }
+
+  /* Som sempre no canto direito da sua linha. */
+  .azul-live .az-header-right { order: 4; margin-left: auto; }
+
+  .azul-live .az-bubbles {
+    display: none;
+  }
+}
+
+/* Tablet em pé: cards do topo ocupam a linha toda; comprar logo abaixo. */
+@media (max-width: 900px) {
+  /* título + som na 1ª linha; cards e comprar embaixo */
+  .azul-live .az-header-right { order: 1; }
+  .azul-live .az-infos { order: 2; }
+  .azul-live .az-buy { order: 3; }
+
+  .azul-live .az-infos {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+  }
+
+  .azul-live .az-buy {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .azul-live .az-buy .next-draw-trigger {
+    width: 100% !important;
+    grid-template-columns: 34px 1fr auto !important;
+  }
+}
+
+/* Celular: uma coluna; quadro de 90 bolas em 10 colunas. */
+@media (max-width: 760px) {
+  .azul-live .az-header {
+    gap: 8px;
+  }
+
+  .azul-live .az-title h1 {
+    font-size: 30px;
+  }
+
+  .azul-live .az-infos {
+    gap: 6px;
+  }
+
+  .azul-live .az-info {
+    min-height: 48px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+
+  .azul-live .az-info-label {
+    font-size: 11px;
+  }
+
+  .azul-live .az-info-value {
+    font-size: 17px;
+  }
+
+  .azul-live .az-buy .next-draw-trigger {
+    min-width: 0;
+    grid-template-columns: 30px 1fr auto !important;
+  }
+
+  .azul-live .az-buy .next-draw-copy em {
+    font-size: 19px !important;
+  }
+
+  .azul-live .az-sound {
+    width: 44px;
+    height: 44px;
+  }
+
+  .azul-live .az-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "stage"
+      "prizes"
+      "board"
+      "coupons"
+      "cards";
+    gap: 12px;
+  }
+
+  .azul-live .az-stage {
+    --arena: min(52vw, 250px);
+    --cx: 42%;
+    --top: 52px;
+    min-height: calc(var(--arena) + 150px);
+  }
+
+  .azul-live .az-stage-title {
+    height: 44px;
+    padding-right: 70px;
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+
+  .azul-live .az-last {
+    right: 8px;
+  }
+
+  .azul-live .az-last-label {
+    font-size: 11px;
+    padding-left: 6px;
+  }
+
+  .azul-live .az-gball {
+    --g: 40px;
+    border-width: 2px;
+  }
+
+  .azul-live .az-last-balls {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .azul-live .az-light {
+    width: 10px;
+    height: 10px;
+    left: -5px;
+    top: -5px;
+    transform: rotate(var(--a)) translateY(calc(var(--arena) / -2 - 11px));
+  }
+
+  .azul-live .az-cards-art {
+    width: 70px;
+    bottom: 56px;
+  }
+
+  .azul-live .az-globe-art {
+    width: 62px;
+    bottom: 56px;
+  }
+
+  .azul-live .az-count {
+    bottom: 10px;
+  }
+
+  .azul-live .az-count-ball {
+    width: 46px;
+    height: 46px;
+    font-size: 21px;
+  }
+
+  .azul-live .az-count-text {
+    font-size: 17px;
+    padding: 7px 16px 7px 24px;
+  }
+
+  .azul-live .az-jackpot {
+    min-height: 104px;
+  }
+
+  .azul-live .az-trophy {
+    height: 86px;
+  }
+
+  .azul-live .az-jackpot-label {
+    font-size: 19px;
+  }
+
+  .azul-live .az-prize {
+    min-height: 70px;
+    grid-template-columns: minmax(104px, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .azul-live .az-prize-tag {
+    font-size: 16px;
+  }
+
+  .azul-live .az-prize-status {
+    font-size: 12px;
+  }
+
+  .azul-live .az-prize-value {
+    min-height: 44px;
+    font-size: 22px;
+  }
+
+  .azul-live .az-board,
+  .azul-live .az-mycards {
+    padding: 4px 10px 12px;
+  }
+
+  .azul-live .az-board-title {
+    font-size: 18px;
+    height: 38px;
+    letter-spacing: 1px;
+  }
+
+  .azul-live .az-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px 4px;
+  }
+
+  .azul-live .az-cell {
+    font-size: 15px;
+  }
+
+  .azul-live .az-coupons {
+    --cols: 64px minmax(0, 1fr) auto;
+    max-height: 460px;
+  }
+
+  .azul-live .az-coupons-head {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .azul-live .az-coupon-id {
+    font-size: 16px;
+  }
+
+  .azul-live .az-coupon-player {
+    font-size: 16px;
+  }
+
+  .azul-live .az-coupon-missing i {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+}
+
+/* ─── Movimento reduzido ────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .azul-live *,
+  .azul-live *::before,
+  .azul-live *::after,
+  html[data-theme="bingoshow"] .ambient.live-ambient::before,
+  html[data-theme="bingoshow"] .ambient.live-ambient::after,
+  html[data-theme="bingoshow"] .ambient.live-ambient i {
+    animation: none !important;
+  }
+
+  .azul-live .az-burst {
+    display: none;
+  }
+}

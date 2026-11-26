@@ -10,6 +10,7 @@ import { t, tf, money, LOCALE } from "@/lib/i18n";
 import { THEME_ID, theme } from "@/lib/theme";
 import { siteRoom } from "@/lib/site-room";
 import { openResilientStream } from "@/lib/sse-stream";
+import { AzulLive, type AzulDrawInfo, type AzulPrizeState } from "@/components/azul-live";
 
 type Card = number[][];
 type ActiveCard = { id: string; ticketId: string; numbers: Card };
@@ -22,13 +23,24 @@ type PendingWinnerGroup = { timer: ReturnType<typeof setTimeout>; line: number; 
 
 const demoBalls = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,78,79,80,81,82,83,84,85,86,87,88,89,90];
 const demoCards: Card[] = [[[3,17,34,49,61],[8,21,0,53,70],[11,26,38,57,74]],[[2,18,33,47,65],[7,22,0,54,73],[12,29,39,58,77]]];
+// Só no modo demonstração (NEXT_PUBLIC_SSE_DEMO_MODE=true): jogadores perto de ganhar.
+const demoTopWinners: CloseWinner[] = [
+  { ticketId: "t-088233", playerName: "Renato Silva", targetPrize: "line2", missingNumbers: [17] },
+  { ticketId: "t-088234", playerName: "Bar da Maria", targetPrize: "line2", missingNumbers: [37, 55] },
+  { ticketId: "t-088241", playerName: "Choperia e Zeca", targetPrize: "line2", missingNumbers: [77, 17] },
+  { ticketId: "t-088244", playerName: "Recanto da Jão", targetPrize: "line2", missingNumbers: [37, 55, 77] },
+  { ticketId: "t-088246", playerName: "Victor Monteiro", targetPrize: "line2", minNumbersLeft: 3 },
+  { ticketId: "t-088231", playerName: "Canto da Bel", targetPrize: "line2", minNumbersLeft: 4 },
+  { ticketId: "t-088228", playerName: "Pérola's Covil", targetPrize: "line2", minNumbersLeft: 4 },
+  { ticketId: "t-088229", playerName: "Leandro Ramos", targetPrize: "line2", minNumbersLeft: 5 },
+];
 export default function LivePage() {
   const { user, openAuth, seamless, seamlessError } = useApp();
   const demoMode = process.env.NEXT_PUBLIC_SSE_DEMO_MODE === "true";
   const [current, setCurrent] = useState(demoMode ? 11 : 0);
   const [balls, setBalls] = useState<number[]>(demoMode ? demoBalls : []);
   const [cards, setCards] = useState<ActiveCard[]>(demoMode ? demoCards.map((numbers,index)=>({id:`demo-${index}`,ticketId:`demo-${index}`,numbers})) : []);
-  const [topWinners, setTopWinners] = useState<CloseWinner[]>([]);
+  const [topWinners, setTopWinners] = useState<CloseWinner[]>(demoMode ? demoTopWinners : []);
   const [topWinnersStage, setTopWinnersStage] = useState(1);
   const [connected, setConnected] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -40,6 +52,11 @@ export default function LivePage() {
   const [winnerNotice, setWinnerNotice] = useState<WinnerNotice | null>(null);
   const [summary, setSummary] = useState<DrawSummary | null>(null);
   const [connectionError, setConnectionError] = useState("");
+  const [drawInfo, setDrawInfo] = useState<AzulDrawInfo>({ number: "", price: 0, time: "" });
+  const mergeDrawInfo = (source: Record<string, any> | undefined) => {
+    const next = extractDrawInfo(source);
+    if (next.number || next.price || next.time) setDrawInfo(previous => ({ number: next.number || previous.number, price: next.price || previous.price, time: next.time || previous.time }));
+  };
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const summaryDelayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,6 +138,7 @@ export default function LivePage() {
       const draw = await api<Record<string,any>>(`/bingo/draws/${drawId}`);
       if (currentDrawIdRef.current !== drawId) return;
       setPrizes(normalizePrizes(draw));
+      mergeDrawInfo(draw);
       const amount=safeNumber(draw.jackpotAmount??draw.value_jackpot??draw.jackpot?.currentAmount??draw.jackpot?.baseAmount);
       if(amount>0)setJackpot(amount);
     } catch {}
@@ -150,7 +168,8 @@ export default function LivePage() {
           const state = payload.state || data.state || {};
           const drawId = String(state.drawId || state.thisDraw?.id || "");
           currentDrawIdRef.current = drawId;
-          if (!drawId) { setBalls([]); setCurrent(0); setTopWinners([]); setCards([]); }
+          if (!drawId) { setBalls([]); setCurrent(0); setTopWinners([]); setCards([]); setDrawInfo({ number: "", price: 0, time: "" }); }
+          else mergeDrawInfo(state.thisDraw || state);
           const status = String(state.status || state.thisDraw?.status || "").toUpperCase();
           setDrawActive(Boolean(drawId && ["STARTED","IN_PROGRESS"].includes(status)));
           const received = normalizeBalls(state.balls);
@@ -191,6 +210,7 @@ export default function LivePage() {
           jackpotResultRef.current = { amount: 0, winners: [] };
           if (drawId) finishedDrawIdsRef.current.delete(drawId);
           setBalls([]); setCurrent(0); setTopWinners([]); setTopWinnersStage(1); setCards([]); setSummary(null); setWonLines([]); setDrawActive(true);
+          setDrawInfo(extractDrawInfo(data));
           setPrizes(normalizePrizes(data));
           setJackpot(safeNumber(data.jackpotAmount ?? data.value_jackpot ?? data.jackpot?.currentAmount));
           loadDrawValues(drawId);
@@ -259,12 +279,45 @@ export default function LivePage() {
   const ballSet = useMemo(() => new Set(balls), [balls]);
   const orderedCards = useMemo(() => [...cards].sort((a,b) => remaining(a.numbers,ballSet) - remaining(b.numbers,ballSet)), [cards,ballSet]);
   const orderedTopWinners = useMemo(() => normalizeTopWinners(topWinners, ballSet, topWinnersStage), [topWinners, ballSet, topWinnersStage]);
-  return <InnerShell live seamless={seamless}>
-    <section className="live-title"><div><Radio /><h1>{t("Bingo")} <em>{t("ao vivo")}</em></h1></div><LiveNextDraw/><div className="live-tools"><LiveClock/><button onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</button></div></section>
+  const notices = <>
     {!user && seamless && <div className="live-login sse-error"><WifiOff /><p><b>{seamlessError ? t("Não foi possível entrar:") : t("Conectando sua sessão...")}</b> {seamlessError || ""}</p></div>}
     {!user && !seamless && <div className="live-login"><WifiOff /><p>{t("Entre para conectar suas cartelas e acompanhar o sorteio.")}</p><button onClick={() => openAuth("login")}>{t("Entrar")}</button></div>}
     {user && connectionError && <div className="live-login sse-error"><WifiOff /><p><b>{t("Falha na conexão:")}</b> {connectionError}</p></div>}
     {user && !connected && !demoMode && !connectionError && <div className="live-waiting panel"><div className="loader" /><h2>{t("Conectando ao sorteio...")}</h2></div>}
+  </>;
+  const connectionBadge = <div className={connected ? "connection on" : "connection"}>{connected ? <Wifi /> : <WifiOff />}{connected ? t("Conectado ao vivo") : user ? t("SSE desconectado") : t("Aguardando autenticação")}</div>;
+
+  // Tema bingoshow: visual do tema "Bingo Show Azul" da TV (components/azul-live.tsx).
+  if (THEME_ID === "bingoshow") {
+    return <InnerShell live seamless={seamless}>
+      <AzulLive
+        current={current}
+        balls={balls}
+        jackpot={jackpot}
+        prizes={prizes}
+        states={{
+          jackpot: prizeState(0, wonLines, drawActive) as AzulPrizeState,
+          line1: prizeState(1, wonLines, drawActive) as AzulPrizeState,
+          line2: prizeState(2, wonLines, drawActive) as AzulPrizeState,
+          line3: prizeState(3, wonLines, drawActive) as AzulPrizeState,
+        }}
+        coupons={orderedTopWinners.map(({ item, left, key, missing }) => ({ key, ticketId: item.ticketId?.slice(-6) || "", player: item.playerName || t("Jogador"), target: prizeLabel(item.targetPrize), left, missing }))}
+        cards={orderedCards.map(card => ({ id: card.id, numbers: card.numbers, left: remaining(card.numbers, ballSet) }))}
+        drawInfo={drawInfo}
+        muted={muted}
+        onToggleMute={() => setMuted(value => !value)}
+        buyButton={<LiveNextDraw />}
+        notices={notices}
+      />
+      {connectionBadge}
+      {winnerNotice && <WinnerOverlay notice={winnerNotice} onClose={() => setWinnerNotice(null)} />}
+      {summary && <SummaryOverlay summary={summary} onClose={() => setSummary(null)} />}
+    </InnerShell>;
+  }
+
+  return <InnerShell live seamless={seamless}>
+    <section className="live-title"><div><Radio /><h1>{t("Bingo")} <em>{t("ao vivo")}</em></h1></div><LiveNextDraw/><div className="live-tools"><LiveClock/><button onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</button></div></section>
+    {notices}
     <section className={`live-board ${connected ? "connected-board" : "disconnected-board"} ${demoMode ? "demo-on" : "demo-off"}`}>
       <aside className="prizes panel"><div className={`jackpot-live ${prizeState(0,wonLines,drawActive)}`}><span>💰</span><small>{t("ACUMULADO")}</small><strong>{money(jackpot)}</strong></div>{[[t("PRÊMIO 1"),prizes.line1,1],[t("PRÊMIO 2"),prizes.line2,2],[t("PRÊMIO 3"),prizes.line3,3]].map(item => <div className={`prize-line ${prizeState(Number(item[2]),wonLines,drawActive)}`} key={item[0]}><small>{item[0]}</small><strong>{money(Number(item[1]))}</strong></div>)}<div className="info-squares"><span><Clover />{t("BOLAS")}<b>{balls.length}/90</b></span><span>{THEME_ID === "loteriai" ? <Trophy /> : "🏆 "}{t("TOTAL")}<b>{money(prizes.line1 + prizes.line2 + prizes.line3 + jackpot)}</b></span></div></aside>
       <section className="number-stage panel"><h2>{t("★ NÚMERO SORTEADO ★")}</h2><div className="mega-ball" key={THEME_ID === "loteriai" ? `ball-${current}` : undefined}><span>{current || "—"}</span></div><div className="next-numbers"><div><small>{t("ÚLTIMAS")}<br />{t("BOLAS")}</small>{lastBalls.map((number, index) => <b className={`ball ${["red","gold","purple"][index]}`} key={`${number}-${index}`}>{number}</b>)}</div></div><div className="balls-counter"><Clover/><span><b>{balls.length}</b> {t("bolas sorteadas de 90")}</span></div></section>
@@ -273,7 +326,7 @@ export default function LivePage() {
       {!orderedCards.length && THEME_ID === "loteriai" && <LivePromo onBuy={() => user ? location.assign("/draws") : openAuth("register")} />}
       {!!orderedCards.length && <section className="my-cards panel"><h2>{t("☘ MINHAS CARTELAS ☘")}</h2><div>{(showAllCards ? orderedCards : orderedCards.slice(0, 4)).map((card,index) => <BingoCard card={card.numbers} index={index} balls={ballSet} urgent={remaining(card.numbers,ballSet) <= 2} key={card.id} />)}</div>{orderedCards.length > 4 && <button type="button" className="my-cards-more" onClick={() => setShowAllCards(v => !v)}>{showAllCards ? t("Mostrar só as 4 principais") : tf("Ver todas as cartelas ({n})", { n: orderedCards.length })}</button>}</section>}
     </section>
-    <div className={connected ? "connection on" : "connection"}>{connected ? <Wifi /> : <WifiOff />}{connected ? t("Conectado ao vivo") : user ? t("SSE desconectado") : t("Aguardando autenticação")}</div>
+    {connectionBadge}
     {winnerNotice && <WinnerOverlay notice={winnerNotice} onClose={() => setWinnerNotice(null)} />}
     {summary && <SummaryOverlay summary={summary} onClose={() => setSummary(null)} />}
   </InnerShell>;
@@ -318,6 +371,17 @@ function SummaryOverlay({ summary, onClose }: { summary: DrawSummary; onClose: (
 }
 
 function safeNumber(value: unknown) { const parsed = Number(value); return Number.isFinite(parsed) ? parsed : 0; }
+// Número do sorteio, valor da cartela e hora (cards do topo da tela azul).
+function extractDrawInfo(source: Record<string, any> | undefined): AzulDrawInfo {
+  const draw = source?.thisDraw || source?.draw || source || {};
+  const id = draw.incrementalId ?? draw.drawNumber ?? draw.number;
+  const when = draw.scheduledAt ? new Date(draw.scheduledAt) : null;
+  return {
+    number: id !== undefined && id !== null && id !== "" ? String(id) : "",
+    price: safeNumber(draw.ticketPrice ?? draw.price ?? draw.value_ticket),
+    time: when && !Number.isNaN(when.getTime()) ? when.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) : String(draw.scheduledAtTime || ""),
+  };
+}
 function normalizePrizes(source: Record<string, any>): Prizes {
   const nested = source.thisDraw || source.draw || source.prizes || source;
   return {

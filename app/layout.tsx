@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./themes/loteriai.css";
 import "./themes/bingoshow.css";
+import "./themes/bingoshow-live.css";
+import "./themes/bingoshow-pages.css";
 import { AppProvider } from "@/components/app-provider";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
