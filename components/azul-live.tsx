@@ -11,7 +11,7 @@
 // prefers-reduced-motion. CSS em app/themes/bingoshow-live.css.
 
 import { Volume2, VolumeX } from "lucide-react";
-import { memo, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t, money, LOCALE } from "@/lib/i18n";
 
 const ART = "/assets/azul";
@@ -32,6 +32,10 @@ export type AzulLiveProps = {
   drawInfo: AzulDrawInfo;
   muted: boolean;
   onToggleMute: () => void;
+  /** Sorteio iniciado (draw_start) — antes da 1ª bola mostra "VAI COMEÇAR!". */
+  drawActive?: boolean;
+  /** Sem sorteio em andamento (entre sorteios): a bola grande mostra a contagem. */
+  idle?: boolean;
   buyButton: ReactNode;
   notices: ReactNode;
 };
@@ -135,14 +139,97 @@ const AzulPrizes = memo(function AzulPrizes({ jackpot, prizes, states, count }: 
   );
 });
 
+// ─── Contagem até o próximo sorteio (bola grande sem bola) ─────────────────
+
+// Depois do horário, segura o mesmo sorteio por até 3 min ("VAI COMEÇAR!")
+// enquanto a 1ª bola não chega — a API já tira os sorteios passados da lista.
+const HOLD_AFTER_START_MS = 3 * 60_000;
+
+/** Horário (ms) do próximo sorteio da sala, via /api/next-draws (a mesma rota
+ * do botão "Comprar ticket"). Recarrega a cada 30 s e no evento
+ * "bingo:next-draws-refresh" que a página dispara com o SSE. */
+function useNextDrawAt(now: number): number | null {
+  const [times, setTimes] = useState<number[]>([]);
+  const held = useRef<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => fetch("/api/next-draws", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : []))
+      .then((list: { scheduledAt?: string }[]) => {
+        if (!alive || !Array.isArray(list)) return;
+        setTimes(list.map(d => new Date(d.scheduledAt || "").getTime()).filter(n => Number.isFinite(n)).sort((a, b) => a - b));
+      })
+      .catch(() => {});
+    load();
+    const timer = window.setInterval(load, 30_000);
+    window.addEventListener("bingo:next-draws-refresh", load);
+    return () => { alive = false; window.clearInterval(timer); window.removeEventListener("bingo:next-draws-refresh", load); };
+  }, []);
+  // O mais cedo ainda "valendo" (futuro ou que começou há < 3 min). Quando a API
+  // tira o que já passou, o ref segura esse horário até expirar a janela.
+  const candidate = times.find(ms => ms > now - HOLD_AFTER_START_MS) ?? null;
+  const expired = held.current !== null && held.current <= now - HOLD_AFTER_START_MS;
+  if (candidate !== null && (held.current === null || expired || candidate < held.current)) held.current = candidate;
+  else if (expired) held.current = null;
+  return held.current;
+}
+
+/** Relógio da contagem (4×/s para o segundo virar na hora certa). */
+function useNow(enabled: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!enabled) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [enabled]);
+  return now;
+}
+
+function fmtLeft(s: number) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${pad(h)}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+
+/** Conteúdo da bola grande quando ainda não saiu bola. */
+function BallCountdown({ left, starting }: { left: number | null; starting: boolean }) {
+  if (starting || (left !== null && left <= 0)) {
+    return <span className="az-cd az-cd-go"><b>{t("VAI")}</b><b>{t("COMEÇAR!")}</b></span>;
+  }
+  if (left === null) return <span className="az-big-empty" aria-label={t("Aguardando o próximo sorteio")}>★</span>;
+  if (left <= 10) {
+    // key = segundo: cada número entra com o "soco" da animação
+    return <span className="az-cd az-cd-final" aria-live="assertive"><small>{t("COMEÇA EM")}</small><b key={left}>{left}</b></span>;
+  }
+  const text = fmtLeft(left);
+  return (
+    <span className={`az-cd ${text.length > 5 ? "az-cd-long" : ""}`} aria-label={`${t("Próximo sorteio em")} ${text}`}>
+      <small>{t("PRÓXIMO SORTEIO")}</small>
+      <b>{text.split("").map((ch, i) => <i key={`${i}-${ch}`} className={ch === ":" ? "az-cd-sep" : "az-cd-digit"}>{ch}</i>)}</b>
+    </span>
+  );
+}
+
 // ─── Palco ──────────────────────────────────────────────────────────────────
 
 const LAST_TONES = ["az-g-gold", "az-g-blue", "az-g-red"];
 // Arco de luzes em volta da bola: aberto embaixo, onde fica a faixa.
 const LIGHTS = Array.from({ length: 23 }, (_, i) => -132 + i * 12);
 
-const AzulStage = memo(function AzulStage({ current, lastBalls, count }: { current: number; lastBalls: number[]; count: number }) {
+const AzulStage = memo(function AzulStage({ current, lastBalls, count, drawActive, idle }: { current: number; lastBalls: number[]; count: number; drawActive: boolean; idle: boolean }) {
   const hasBall = current > 0;
+  // Contagem: sem bola na tela, ou entre sorteios (o último terminou e a
+  // página ainda mostra a última bola dele).
+  const counting = !hasBall || idle;
+  const now = useNow(counting);
+  const nextAt = useNextDrawAt(now);
+  const left = counting && nextAt !== null ? Math.ceil((nextAt - now) / 1000) : null;
+  const starting = counting && ((drawActive && !hasBall) || (left !== null && left <= 0));
+  const final = counting && !starting && left !== null && left <= 10;
+  const showBall = hasBall && !idle;
+  const arenaMode = starting ? "az-arena-go" : final ? "az-arena-final" : counting && left !== null ? "az-arena-wait" : "";
   return (
     <section className="az-stage">
       <div className="az-rays" aria-hidden="true" />
@@ -158,8 +245,9 @@ const AzulStage = memo(function AzulStage({ current, lastBalls, count }: { curre
       </div>
 
       <img className="az-cards-art" src={`${ART}/cartelas.webp`} alt="" />
-      <div className="az-arena">
+      <div className={`az-arena ${arenaMode}`}>
         <div className="az-glow" />
+        {final && <div key={`flash-${left}`} className="az-final-flash" aria-hidden="true" />}
         <div className="az-halo" />
         <div className="az-lights" aria-hidden="true">
           {LIGHTS.map((a, i) => (
@@ -167,10 +255,10 @@ const AzulStage = memo(function AzulStage({ current, lastBalls, count }: { curre
           ))}
         </div>
         <div className="az-halo-spin" />
-        <div key={hasBall ? current : "none"} className={`az-big-ball ${hasBall ? "az-ball-pop" : ""}`}>
-          <div className="az-big-inner">{hasBall ? <span className="az-big-number">{current}</span> : <span className="az-big-empty" aria-label={t("Aguardando a próxima bola")}>★</span>}</div>
+        <div key={showBall ? current : "none"} className={`az-big-ball ${showBall ? "az-ball-pop" : ""}`}>
+          <div className="az-big-inner">{showBall ? <span className="az-big-number">{current}</span> : <BallCountdown left={left} starting={starting} />}</div>
         </div>
-        {hasBall && <div key={`burst-${current}`} className="az-burst" aria-hidden="true" />}
+        {showBall && <div key={`burst-${current}`} className="az-burst" aria-hidden="true" />}
       </div>
       <img className="az-globe-art" src={`${ART}/globo.webp`} alt="" />
 
@@ -264,7 +352,7 @@ export function AzulLive(props: AzulLiveProps) {
       {props.notices}
       <div className="az-body">
         <AzulPrizes jackpot={props.jackpot} prizes={props.prizes} states={props.states} count={balls.length} />
-        <AzulStage current={current} lastBalls={lastBalls} count={balls.length} />
+        <AzulStage current={current} lastBalls={lastBalls} count={balls.length} drawActive={Boolean(props.drawActive)} idle={Boolean(props.idle)} />
         <AzulCoupons coupons={props.coupons} />
         <AzulBoard balls={balls} current={current} />
         <AzulMyCards cards={props.cards} balls={ballSet} />

@@ -306,6 +306,8 @@ export default function LivePage() {
         drawInfo={drawInfo}
         muted={muted}
         onToggleMute={() => setMuted(value => !value)}
+        drawActive={drawActive}
+        idle={!drawActive && !demoMode}
         buyButton={<LiveNextDraw />}
         notices={notices}
       />

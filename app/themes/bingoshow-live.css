@@ -984,6 +984,154 @@ html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; b
   50% { transform: scale(1.06) rotate(8deg); opacity: 1; }
 }
 
+/* ─── Contagem até o próximo sorteio (dentro da bola grande) ─────────────── */
+
+.azul-live .az-cd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  color: var(--az-navy);
+  text-align: center;
+}
+
+.azul-live .az-cd small {
+  font-size: calc(var(--arena) * 0.052);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--az-red);
+  margin-bottom: calc(var(--arena) * 0.02);
+}
+
+.azul-live .az-cd > b {
+  display: flex;
+  align-items: center;
+  font-size: calc(var(--arena) * 0.2);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+
+.azul-live .az-cd-long > b {
+  font-size: calc(var(--arena) * 0.15);
+}
+
+/* cada dígito que muda entra com um pulinho (key do React = dígito) */
+.azul-live .az-cd-digit {
+  display: inline-block;
+  font-style: normal;
+  animation: azDigitIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.azul-live .az-cd-sep {
+  font-style: normal;
+  margin: 0 0.04em;
+  color: var(--az-red);
+  animation: azSepBlink 1s steps(2, start) infinite;
+}
+
+@keyframes azDigitIn {
+  from { transform: translateY(-35%) scale(0.7); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes azSepBlink {
+  50% { opacity: 0.25; }
+}
+
+/* Últimos 10 segundos: número gigante vermelho/dourado com "soco" a cada segundo. */
+.azul-live .az-cd-final small {
+  font-size: calc(var(--arena) * 0.06);
+}
+
+.azul-live .az-cd-final > b {
+  font-size: calc(var(--arena) * 0.42);
+  letter-spacing: 0;
+  color: var(--az-red);
+  text-shadow: 0 4px 0 #7a0a18, 0 0 22px rgba(247, 201, 72, 0.85);
+  animation: azFinalPunch 1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes azFinalPunch {
+  0% { transform: scale(1.9); opacity: 0; filter: blur(2px); }
+  18% { transform: scale(0.92); opacity: 1; filter: none; }
+  30% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* "VAI COMEÇAR!" */
+.azul-live .az-cd-go b {
+  font-size: calc(var(--arena) * 0.13);
+  color: var(--az-red);
+  text-shadow: 0 3px 0 #7a0a18, 0 0 18px rgba(247, 201, 72, 0.8);
+  animation: azGoPulse 0.8s ease-in-out infinite alternate;
+}
+
+.azul-live .az-cd-go b + b {
+  color: var(--az-royal);
+  text-shadow: 0 3px 0 #04286e, 0 0 18px rgba(53, 214, 244, 0.8);
+  animation-delay: 0.4s;
+}
+
+@keyframes azGoPulse {
+  from { transform: scale(0.94); }
+  to { transform: scale(1.08); }
+}
+
+/* Arena durante a espera: anel gira mais devagar e pulsa suave. */
+.azul-live .az-arena-wait .az-big-ball {
+  animation: azWaitBreath 3s ease-in-out infinite;
+}
+
+@keyframes azWaitBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+/* Reta final: anel vermelho/dourado piscando, luzes aceleradas, brilho forte. */
+.azul-live .az-arena-final .az-big-ball {
+  animation: azFinalRing 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes azFinalRing {
+  from { border-color: var(--az-red); box-shadow: 0 0 0 0 rgba(247, 201, 72, 0.4), 0 8px 20px rgba(6, 36, 95, 0.45); }
+  to { border-color: var(--az-gold); box-shadow: 0 0 0 10px rgba(247, 201, 72, 0.35), 0 0 40px rgba(247, 201, 72, 0.9); }
+}
+
+.azul-live .az-arena-final .az-light,
+.azul-live .az-arena-go .az-light {
+  animation-duration: 0.5s;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+.azul-live .az-arena-final .az-halo-spin,
+.azul-live .az-arena-go .az-halo-spin {
+  animation-duration: 3s;
+  border-color: rgba(229, 29, 54, 0.9);
+}
+
+.azul-live .az-arena-final .az-glow,
+.azul-live .az-arena-go .az-glow {
+  background: radial-gradient(circle, rgba(247, 201, 72, 0.85) 0%, rgba(247, 201, 72, 0.35) 45%, rgba(247, 201, 72, 0) 70%);
+  animation-duration: 0.5s;
+}
+
+/* Flash a cada segundo da reta final (key = segundo). */
+.azul-live .az-final-flash {
+  position: absolute;
+  inset: 4%;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 6px solid rgba(247, 201, 72, 0.95);
+  box-shadow: 0 0 34px rgba(247, 201, 72, 0.9);
+  animation: azBurst 900ms ease-out both;
+}
+
+.azul-live .az-arena-go .az-big-ball {
+  animation: azFinalRing 0.35s ease-in-out infinite alternate;
+}
+
 /* Entrada da bola: rola do globo até o centro e assenta com um quique. */
 .azul-live .az-ball-pop {
   animation: azBallIn 820ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
