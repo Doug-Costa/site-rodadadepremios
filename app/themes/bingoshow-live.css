@@ -312,6 +312,26 @@ html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; b
   filter: none !important;
 }
 
+/* Ícone | texto | contagem sempre na MESMA linha (o globals.css, no celular,
+ * manda a contagem para uma 2ª linha, que fica cortada pela altura fixa). */
+.azul-live .az-buy .next-draw-trigger > svg {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+
+.azul-live .az-buy .next-draw-copy {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0;
+}
+
+.azul-live .az-buy .next-draw-timer {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  align-items: center !important;
+  justify-content: center;
+}
+
 .azul-live .az-buy .next-draw-copy {
   display: flex;
   flex-direction: column;
@@ -329,6 +349,12 @@ html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; b
   -webkit-text-fill-color: currentColor;
   position: static !important;
   padding: 0 !important;
+}
+
+.azul-live .az-buy .next-draw-copy span {
+  display: flex !important;
+  flex-direction: row !important;
+  margin-top: 3px !important;
 }
 
 .azul-live .az-buy .next-draw-copy span b {
@@ -944,6 +970,20 @@ html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; b
   font-variant-numeric: tabular-nums;
 }
 
+/* Sem bola sorteada (entre sorteios): estrela dourada pulsando no lugar do número. */
+.azul-live .az-big-empty {
+  font-size: calc(var(--arena) * 0.3);
+  line-height: 1;
+  color: var(--az-gold);
+  text-shadow: 0 3px 0 #9a6a00, 0 0 18px rgba(247, 201, 72, 0.7);
+  animation: azEmptyPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes azEmptyPulse {
+  0%, 100% { transform: scale(0.92) rotate(-8deg); opacity: 0.85; }
+  50% { transform: scale(1.06) rotate(8deg); opacity: 1; }
+}
+
 /* Entrada da bola: rola do globo até o centro e assenta com um quique. */
 .azul-live .az-ball-pop {
   animation: azBallIn 820ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
@@ -1133,12 +1173,6 @@ html[data-theme="bingoshow"] .ambient.live-ambient i:nth-child(3) { left: 46%; b
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   background: radial-gradient(circle at 34% 28%, #a9d8ff 0%, #2f8cff 18%, var(--az-royal) 55%, #04286e 100%);
   border-color: rgba(4, 40, 110, 0.6);
-}
-
-/* Bola branca com anel vermelho e azul (como a bola grande). */
-.azul-live .az-cell-ring {
-  background: radial-gradient(circle, #fff 0, #fff 56%, var(--az-royal) 58%, var(--az-royal) 68%, #fff 70%);
-  border: 3px solid var(--az-red);
 }
 
 /* Bola que acabou de sair: anel dourado pulsando. */

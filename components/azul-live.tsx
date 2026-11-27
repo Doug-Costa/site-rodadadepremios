@@ -168,14 +168,14 @@ const AzulStage = memo(function AzulStage({ current, lastBalls, count }: { curre
         </div>
         <div className="az-halo-spin" />
         <div key={hasBall ? current : "none"} className={`az-big-ball ${hasBall ? "az-ball-pop" : ""}`}>
-          <div className="az-big-inner"><span className="az-big-number">{hasBall ? current : "--"}</span></div>
+          <div className="az-big-inner">{hasBall ? <span className="az-big-number">{current}</span> : <span className="az-big-empty" aria-label={t("Aguardando a próxima bola")}>★</span>}</div>
         </div>
         {hasBall && <div key={`burst-${current}`} className="az-burst" aria-hidden="true" />}
       </div>
       <img className="az-globe-art" src={`${ART}/globo.webp`} alt="" />
 
       <div className="az-count">
-        <span key={hasBall ? current : "none"} className="az-count-ball">{hasBall ? current : "--"}</span>
+        <span key={hasBall ? current : "none"} className="az-count-ball">{hasBall ? current : "★"}</span>
         <span className="az-count-text">{t("BOLA SORTEADA")}<span className="az-count-progress">{count}/90</span></span>
       </div>
     </section>
@@ -186,10 +186,10 @@ const AzulStage = memo(function AzulStage({ current, lastBalls, count }: { curre
 
 const NUMBERS = Array.from({ length: 90 }, (_, i) => i + 1);
 
-// Cor da bola sorteada pela faixa do quadro (como no mockup da TV).
+// Bolas sorteadas mescladas em vermelho (ímpar) e azul (par); a atual fica amarela.
+// Pela paridade a cor de cada número é fixa, não muda durante o sorteio.
 function drawnTone(n: number) {
-  const row = Math.floor((n - 1) / 18);
-  return row === 2 ? "az-cell-blue" : row % 3 === 1 ? "az-cell-ring" : "az-cell-red";
+  return n % 2 ? "az-cell-red" : "az-cell-blue";
 }
 
 const AzulBoard = memo(function AzulBoard({ balls, current }: { balls: number[]; current: number }) {
