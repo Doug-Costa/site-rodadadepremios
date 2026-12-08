@@ -555,3 +555,107 @@ html[data-theme="bingoshow"] .connection.on{background:rgba(18,146,58,.85);borde
   html[data-theme="bingoshow"] .inner-hero h1{font-size:36px}
   html[data-theme="bingoshow"] .next-numbers .ball{font-size:17px}
 }
+
+/* ---------- hero: 3 banners rotativos (components/bingoshow-hero.tsx) ---------- */
+@keyframes bsSlideIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes bsValuePop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bsValueGlow{50%{filter:drop-shadow(0 3px 0 #7a3e00) drop-shadow(0 0 18px rgba(255,214,66,.75))}}
+@keyframes bsCoinFall{0%{transform:translateY(-60px) rotateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(400px) rotateY(720deg);opacity:0}}
+@keyframes bsTilt{50%{transform:rotate(-2deg) translateY(-8px)}}
+html[data-theme="bingoshow"] .bs-slide{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateX(40px);
+  transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s}
+html[data-theme="bingoshow"] .bs-slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .6s ease}
+html[data-theme="bingoshow"] .bs-slide:not(.active) *{animation:none!important}
+html[data-theme="bingoshow"] .bs-slide.active .hero-content>*{animation:bsSlideIn .55s cubic-bezier(.2,.8,.2,1) both}
+html[data-theme="bingoshow"] .bs-slide.active .hero-content>:nth-child(2){animation-delay:.08s}
+html[data-theme="bingoshow"] .bs-slide.active .hero-content>:nth-child(3){animation-delay:.16s}
+html[data-theme="bingoshow"] .bs-slide.active .hero-content>:nth-child(4){animation-delay:.24s}
+html[data-theme="bingoshow"] .bs-slide.active .hero-content>:nth-child(5){animation-delay:.32s}
+html[data-theme="bingoshow"] .bs-pill svg{width:18px;height:18px;vertical-align:-3px;margin-right:4px;color:#ffd342}
+/* setas e pontos */
+html[data-theme="bingoshow"] .bs-hero-arrow{position:absolute;z-index:6;top:50%;display:grid;place-items:center;width:38px;height:38px;margin-top:-19px;padding:0;border:2px solid var(--bs-cyan-line);border-radius:50%;background:rgba(7,27,120,.6);color:#fff;cursor:pointer;opacity:0;transition:opacity .25s,background .25s}
+html[data-theme="bingoshow"] .bs-hero:hover .bs-hero-arrow{opacity:1}
+html[data-theme="bingoshow"] .bs-hero-arrow:hover{background:rgba(7,27,120,.9)}
+html[data-theme="bingoshow"] .bs-hero-arrow svg{width:22px;height:22px}
+html[data-theme="bingoshow"] .bs-hero-arrow.prev{left:8px}
+html[data-theme="bingoshow"] .bs-hero-arrow.next{right:8px}
+html[data-theme="bingoshow"] .bs-hero-dots{position:absolute;z-index:6;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px}
+html[data-theme="bingoshow"] .bs-hero-dots button{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s,background .3s}
+html[data-theme="bingoshow"] .bs-hero-dots button.active{width:28px;background:#ffd342;box-shadow:0 0 8px rgba(255,211,66,.8)}
+
+/* 2 — prêmio */
+html[data-theme="bingoshow"] .bs-slide-2{background:radial-gradient(ellipse 45% 75% at 72% 50%,rgba(255,215,90,.35),transparent 70%)}
+html[data-theme="bingoshow"] .bs-s2-art{position:absolute;z-index:1;inset:0 0 0 48%;pointer-events:none}
+html[data-theme="bingoshow"] .bs-s2-art .bs-hero-glow{background:repeating-conic-gradient(from 0deg at 50% 50%,rgb(255 230 140 / .26) 0deg 3deg,transparent 3deg 14deg)}
+html[data-theme="bingoshow"] .bs-s2-trophy{position:absolute;right:8%;bottom:4%;height:92%;width:auto;filter:drop-shadow(0 10px 18px rgba(3,15,80,.45));animation:bsFloat 4.8s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-s2-rain{position:absolute;z-index:2;inset:0 0 0 45%;pointer-events:none;overflow:hidden}
+html[data-theme="bingoshow"] .bs-s2-rain i{position:absolute;top:0;left:calc(4% + var(--i) * 9.5%);width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd342 45%,#c98200 100%);border:2px solid #ffe680;box-shadow:inset 0 -2px 0 rgba(140,70,0,.4),0 2px 6px rgba(3,15,80,.35);
+  animation:bsCoinFall calc(3.2s + var(--i) * .23s) linear calc(var(--i) * -.47s) infinite}
+html[data-theme="bingoshow"] .bs-s2-rain i:nth-child(3n){width:16px;height:16px}
+html[data-theme="bingoshow"] .bs-s2-value{margin:4px 0 0;font:italic 400 64px/1 var(--bs-display);background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #7a3e00);animation:bsValuePop .7s cubic-bezier(.2,.8,.2,1) both,bsValueGlow 2.4s ease-in-out .8s infinite!important;white-space:nowrap}
+
+/* 3 — próximo sorteio */
+html[data-theme="bingoshow"] .bs-slide-3 .hero-content{margin-left:auto;padding:22px 40px 0 0;max-width:56%}
+html[data-theme="bingoshow"] .bs-s3-art{position:absolute;z-index:1;inset:0 52% 0 0;pointer-events:none}
+html[data-theme="bingoshow"] .bs-s3-cards{position:absolute;left:6%;bottom:6%;width:88%;height:auto;filter:drop-shadow(0 10px 18px rgba(3,15,80,.45));animation:bsTilt 5.2s ease-in-out infinite}
+html[data-theme="bingoshow"] .bs-s3-art .bs-float.f1{left:3%;right:auto;top:5%;font-size:56px}
+html[data-theme="bingoshow"] .bs-s3-title{margin:0;font:italic 400 38px/1 var(--bs-display);text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #071b78}
+html[data-theme="bingoshow"] .bs-s3-title em{background:var(--bs-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #7a3e00)}
+html[data-theme="bingoshow"] .bs-slide-3 .bs-count{margin:12px 0 10px}
+html[data-theme="bingoshow"] .bs-slide-3 .bs-count .countdown{padding:4px 18px}
+html[data-theme="bingoshow"] .bs-slide-3 .bs-count .countdown b{font-size:32px}
+html[data-theme="bingoshow"] .bs-s3-prizes{display:flex;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+html[data-theme="bingoshow"] .bs-s3-prizes li{flex:1;min-width:0;padding:6px 10px;border:1px solid #cfe3fb;border-radius:12px;background:linear-gradient(180deg,#fff,#eef6ff);box-shadow:0 2px 6px rgba(7,26,100,.25);text-align:center}
+html[data-theme="bingoshow"] .bs-s3-prizes small{display:block;font:800 11px var(--bs-body);text-transform:uppercase;letter-spacing:.4px;color:#2a55c7}
+html[data-theme="bingoshow"] .bs-s3-prizes b{display:block;font:400 19px/1.1 var(--bs-display);color:var(--bs-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="bingoshow"] .bs-slide-3 .hero-button{width:min(360px,100%);font-size:22px;padding:10px 22px}
+
+@media(max-width:1440px){
+  html[data-theme="bingoshow"] .bs-s2-value{font-size:54px}
+  html[data-theme="bingoshow"] .bs-s3-title{font-size:32px}
+  html[data-theme="bingoshow"] .bs-slide-3 .hero-content{padding-right:24px}
+}
+@media(max-width:680px){
+  html[data-theme="bingoshow"] .bs-hero{height:580px;min-height:0}
+  html[data-theme="bingoshow"] .bs-hero-arrow{display:none}
+  html[data-theme="bingoshow"] .bs-s2-art{inset:auto 0 0 0;height:290px}
+  html[data-theme="bingoshow"] .bs-s3-art{inset:auto 0 0 0;height:230px}
+  html[data-theme="bingoshow"] .bs-s2-rain{inset:auto 0 0 0;height:260px}
+  html[data-theme="bingoshow"] .bs-s2-trophy{right:50%;transform:translateX(50%);height:100%;animation:none}
+  html[data-theme="bingoshow"] .bs-s2-value{font-size:44px}
+  html[data-theme="bingoshow"] .bs-slide-3 .hero-content{max-width:none;margin:0;padding:20px 18px 0}
+  html[data-theme="bingoshow"] .bs-s3-cards{left:50%;bottom:8%;width:auto;height:82%;transform:translateX(-50%);animation:none}
+  html[data-theme="bingoshow"] .bs-s3-art .bs-float.f1{left:auto;right:6%;top:6%;font-size:46px}
+  html[data-theme="bingoshow"] .bs-s3-title{font-size:28px}
+  html[data-theme="bingoshow"] .bs-s3-prizes b{font-size:16px}
+  html[data-theme="bingoshow"] .bs-slide-3 .hero-button{font-size:19px;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="bingoshow"] .bs-hero *{animation:none!important}
+  html[data-theme="bingoshow"] .bs-slide{transition:opacity .3s,visibility 0s linear .3s;transform:none}
+}
+
+/* Texto dourado em itálico: o gradiente é recortado pela caixa do texto e a
+   inclinação da última letra passava dela (cortava "SORTEIO!", "CARTELAS").
+   Folga à direita compensada com margem negativa (o layout não muda). */
+html[data-theme="bingoshow"] .bs-hero h1 em,
+html[data-theme="bingoshow"] .bs-slide-heading em,
+html[data-theme="bingoshow"] .bs-s3-title em,
+html[data-theme="bingoshow"] .bs-s2-value,
+html[data-theme="bingoshow"] .bs-s3-value,
+html[data-theme="bingoshow"] .buy-card h2 em,
+html[data-theme="bingoshow"] .inner-hero h1 em,
+html[data-theme="bingoshow"] .live-title h1 em{padding-right:.14em;margin-right:-.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* setas do carrossel embaixo, ao lado dos pontinhos (no meio cobriam o texto) */
+html[data-theme="bingoshow"] .bs-hero-arrow{top:auto;bottom:4px;margin-top:0;width:30px;height:30px}
+html[data-theme="bingoshow"] .bs-hero-arrow svg{width:18px;height:18px}
+html[data-theme="bingoshow"] .bs-hero-arrow.prev{left:calc(50% - 78px)}
+html[data-theme="bingoshow"] .bs-hero-arrow.next{right:calc(50% - 78px)}
+/* 681–1440px: o banner fica estreito e o globo (com a cartela) passava por baixo
+   do texto branco. Tamanho do globo limitado pela largura do banner. */
+@media(min-width:681px) and (max-width:1440px){
+  html[data-theme="bingoshow"] .bs-hero-globe{width:86%;height:auto;max-height:88%;object-fit:contain;object-position:right bottom;right:3%}
+  html[data-theme="bingoshow"] .bs-slide-1 .hero-content>p.bs-lead{max-width:285px}
+}

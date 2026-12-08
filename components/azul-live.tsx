@@ -10,9 +10,9 @@
 // (raios, luzes, bolhas, brilhos) ficam ligadas, exceto com
 // prefers-reduced-motion. CSS em app/themes/bingoshow-live.css.
 
-import { Volume2, VolumeX } from "lucide-react";
+import { Target, Volume2, VolumeX } from "lucide-react";
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { t, money, LOCALE } from "@/lib/i18n";
+import { t, tf, money, LOCALE } from "@/lib/i18n";
 
 const ART = "/assets/azul";
 
@@ -36,6 +36,10 @@ export type AzulLiveProps = {
   drawActive?: boolean;
   /** Sem sorteio em andamento (entre sorteios): a bola grande mostra a contagem. */
   idle?: boolean;
+  /** Jogador não logado (fora do modo seamless): a bola convida a entrar. */
+  onLogin?: () => void;
+  /** Próximo prêmio em jogo (1 = linha, 2 = duas linhas, 3 = cartela cheia). */
+  nextLine?: number;
   buyButton: ReactNode;
   notices: ReactNode;
 };
@@ -198,7 +202,9 @@ function BallCountdown({ left, starting }: { left: number | null; starting: bool
   if (starting || (left !== null && left <= 0)) {
     return <span className="az-cd az-cd-go"><b>{t("VAI")}</b><b>{t("COMEÇAR!")}</b></span>;
   }
-  if (left === null) return <span className="az-big-empty" aria-label={t("Aguardando o próximo sorteio")}>★</span>;
+  if (left === null) {
+    return <span className="az-ball-idle az-ball-none"><small>{t("Aguardando")}</small><b>{t("PRÓXIMO SORTEIO")}</b></span>;
+  }
   if (left <= 10) {
     // key = segundo: cada número entra com o "soco" da animação
     return <span className="az-cd az-cd-final" aria-live="assertive"><small>{t("COMEÇA EM")}</small><b key={left}>{left}</b></span>;
@@ -218,7 +224,7 @@ const LAST_TONES = ["az-g-gold", "az-g-blue", "az-g-red"];
 // Arco de luzes em volta da bola: aberto embaixo, onde fica a faixa.
 const LIGHTS = Array.from({ length: 23 }, (_, i) => -132 + i * 12);
 
-const AzulStage = memo(function AzulStage({ current, lastBalls, count, drawActive, idle }: { current: number; lastBalls: number[]; count: number; drawActive: boolean; idle: boolean }) {
+const AzulStage = memo(function AzulStage({ current, lastBalls, count, drawActive, idle, onLogin }: { current: number; lastBalls: number[]; count: number; drawActive: boolean; idle: boolean; onLogin?: () => void }) {
   const hasBall = current > 0;
   // Contagem: sem bola na tela, ou entre sorteios (o último terminou e a
   // página ainda mostra a última bola dele).
@@ -256,7 +262,9 @@ const AzulStage = memo(function AzulStage({ current, lastBalls, count, drawActiv
         </div>
         <div className="az-halo-spin" />
         <div key={showBall ? current : "none"} className={`az-big-ball ${showBall ? "az-ball-pop" : ""}`}>
-          <div className="az-big-inner">{showBall ? <span className="az-big-number">{current}</span> : <BallCountdown left={left} starting={starting} />}</div>
+          <div className="az-big-inner">{showBall ? <span className="az-big-number">{current}</span> : onLogin ? (
+            <button type="button" className="az-ball-idle az-ball-login" onClick={onLogin}><b>{t("Faça login")}</b><small>{t("para assistir ao vivo")}</small></button>
+          ) : <BallCountdown left={left} starting={starting} />}</div>
         </div>
         {showBall && <div key={`burst-${current}`} className="az-burst" aria-hidden="true" />}
       </div>
@@ -318,19 +326,38 @@ const AzulCoupons = memo(function AzulCoupons({ coupons }: { coupons: AzulCoupon
 
 // ─── Minhas cartelas ────────────────────────────────────────────────────────
 
-function AzulMyCards({ cards, balls }: { cards: AzulCard[]; balls: Set<number> }) {
+const PRIZE_PHRASE = ["", "DA LINHA", "DAS DUAS LINHAS", "DA CARTELA CHEIA"];
+
+function AzulMyCards({ cards, balls, current, nextLine }: { cards: AzulCard[]; balls: Set<number>; current: number; nextLine?: number }) {
   const [showAll, setShowAll] = useState(false);
   if (!cards.length) return null;
   const visible = showAll ? cards : cards.slice(0, 4);
+  // Aviso: quanto falta para o próximo prêmio na melhor cartela (lista já vem ordenada).
+  const bestLeft = cards[0]?.left ?? null;
+  let alert = t("BOA SORTE!");
+  if (bestLeft !== null && balls.size > 0 && nextLine && nextLine >= 1 && nextLine <= 3) {
+    const phrase = t(PRIZE_PHRASE[nextLine]);
+    alert = bestLeft === 0
+      ? t("VOCÊ COMPLETOU! AGUARDE A CONFIRMAÇÃO")
+      : bestLeft === 1
+        ? tf("FALTA 1 NÚMERO {prize}!", { prize: phrase })
+        : tf("FALTAM {n} NÚMEROS {prize}!", { n: bestLeft, prize: phrase });
+  }
+  const hot = bestLeft !== null && bestLeft <= 1 && balls.size > 0;
   return (
     <section className="az-mycards">
       <div className="az-board-title"><span className="az-board-star">★</span>{t("MINHAS CARTELAS")}<span className="az-board-star">★</span></div>
+      <div className={`az-mycards-alert ${hot ? "az-mycards-alert-hot" : ""}`}>
+        <Target />
+        <b>{alert}</b>
+        <em>{tf("{n} ATIVOS", { n: cards.length })}</em>
+      </div>
       <div className="az-mycards-grid">
         {visible.map((card, index) => (
           <article key={card.id} className={`az-ticket ${card.left <= 2 ? "az-ticket-urgent" : ""}`}>
             <header><b>{t("CARTELA")} {String(index + 1).padStart(2, "0")}</b><span>{card.left ? `${t("FALTAM")} ${card.left}` : t("COMPLETA!")}</span></header>
             <div className="az-ticket-grid">
-              {card.numbers.flat().map((n, i) => <span key={i} className={n && balls.has(n) ? "az-hit" : n ? "" : "az-free"}>{n || "★"}</span>)}
+              {card.numbers.flat().map((n, i) => <span key={i} className={!n ? "az-free" : n === current ? "az-hit az-hit-current" : balls.has(n) ? "az-hit" : ""}>{n || "★"}</span>)}
             </div>
           </article>
         ))}
@@ -352,10 +379,10 @@ export function AzulLive(props: AzulLiveProps) {
       {props.notices}
       <div className="az-body">
         <AzulPrizes jackpot={props.jackpot} prizes={props.prizes} states={props.states} count={balls.length} />
-        <AzulStage current={current} lastBalls={lastBalls} count={balls.length} drawActive={Boolean(props.drawActive)} idle={Boolean(props.idle)} />
+        <AzulStage current={current} lastBalls={lastBalls} count={balls.length} drawActive={Boolean(props.drawActive)} idle={Boolean(props.idle)} onLogin={props.onLogin} />
         <AzulCoupons coupons={props.coupons} />
         <AzulBoard balls={balls} current={current} />
-        <AzulMyCards cards={props.cards} balls={ballSet} />
+        <AzulMyCards cards={props.cards} balls={ballSet} current={current} nextLine={props.nextLine} />
       </div>
     </div>
   );

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { AlarmClock, CalendarDays, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
 import type { Draw } from "@/lib/types";
+import { useNextDraws } from "@/lib/use-next-draws";
 import { Countdown } from "./countdown";
 import { t, tf, money, LOCALE } from "@/lib/i18n";
 import { THEME_ID } from "@/lib/theme";
@@ -23,20 +23,13 @@ function whenLabel(iso: string) {
 }
 function timeLabel(iso: string) { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "--:--" : d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); }
 
+/**
+ * Próximos sorteios da home (lógica do Loteria I): sorteio cujo horário passou
+ * some na hora e o próximo entra no lugar; a lista recarrega sozinha a cada
+ * 5 min e quando fica curta (ver lib/use-next-draws.ts).
+ */
 export function DrawList({ limit = 3 }: { limit?: number }) {
-  const [draws, setDraws] = useState<Draw[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    fetch("/api/next-draws")
-      .then(async r => {
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.message);
-        setDraws(Array.isArray(data) ? data : []);
-      })
-      .catch(err => setError(err instanceof Error ? err.message : t("Falha ao carregar sorteios.")))
-      .finally(() => setLoading(false));
-  }, []);
+  const { upcoming: draws, loading, error } = useNextDraws(limit);
   return (
     <section className="panel draws-panel">
       <div className="panel-title"><h2><CalendarDays />{t("Próximos sorteios")}</h2><Link href="/draws">{t("Ver todos")} <ChevronRight /></Link></div>

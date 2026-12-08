@@ -2,6 +2,9 @@
 
 import { CalendarDays, Clover, Radio, Volume2, VolumeX, Wifi, WifiOff, X, Ticket } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { playWinnerMusic, speakBall, speakPrize, stopVoice, unlockVoice } from "@/lib/bingo-voice";
+
+const SOUND_PREF_KEY = "bingo_pos_sound";
 import { useSearchParams } from "next/navigation";
 import { InnerShell } from "@/components/inner-shell";
 import { useApp } from "@/components/app-provider";
@@ -53,7 +56,28 @@ function LivePosContent() {
   const [topWinners, setTopWinners] = useState<CloseWinner[]>([]);
   const [topWinnersStage, setTopWinnersStage] = useState(1);
   const [connected, setConnected] = useState(false);
-  const [muted, setMuted] = useState(false);
+  // Som (locução das bolas e dos prêmios, lib/bingo-voice.ts — mesma lógica do Loteria I).
+  // Começa desligado (o navegador só libera áudio após um toque); se o jogador já tinha
+  // ligado antes, religa no 1º toque na tela.
+  const [soundOn, setSoundOn] = useState(false);
+  const soundOnRef = useRef(false);
+  const announcedPrizesRef = useRef(new Set<string>());
+  useEffect(() => { soundOnRef.current = soundOn; if (!soundOn) stopVoice(); }, [soundOn]);
+  useEffect(() => () => stopVoice(), []);
+  useEffect(() => {
+    let wanted = false;
+    try { wanted = localStorage.getItem(SOUND_PREF_KEY) === "on"; } catch {}
+    if (!wanted) return;
+    const resume = () => { unlockVoice(); setSoundOn(true); };
+    window.addEventListener("pointerdown", resume, { once: true });
+    return () => window.removeEventListener("pointerdown", resume);
+  }, []);
+  function toggleSound() {
+    const next = !soundOn;
+    if (next) unlockVoice();
+    setSoundOn(next);
+    try { localStorage.setItem(SOUND_PREF_KEY, next ? "on" : "off"); } catch {}
+  }
   const [jackpot, setJackpot] = useState(0);
   const [prizes, setPrizes] = useState<Prizes>({ line1: 0, line2: 0, line3: 0 });
   const [wonLines, setWonLines] = useState<number[]>([]);
@@ -144,6 +168,11 @@ function LivePosContent() {
     const ownIds = new Set(cardsRef.current.map(card => card.ticketId));
     const mine = winners.some(winner => ownIds.has(String(winner.ticketId || "").split("_")[0]));
     const names = group.line === 3 ? t("BINGO!") : tf("{n}ª LINHA!", { n: group.line });
+    const prizeKey = `${key.split(":")[0]}:${group.line}`;
+    if (soundOnRef.current && !announcedPrizesRef.current.has(prizeKey)) {
+      announcedPrizesRef.current.add(prizeKey);
+      speakPrize(group.line);
+    }
     showWinner({
       title: mine ? t("VOCÊ GANHOU!") : names,
       subtitle: split ? t("PRÊMIO DIVIDIDO!") : mine ? tf("PARABÉNS! {names}", { names }) : t("TEMOS UM GANHADOR"),
@@ -277,6 +306,7 @@ function LivePosContent() {
         if (type === "new_ball") {
           const number = normalizeBall(data.number ?? data.ball ?? data.ballNumber);
           if (number) {
+            if (number !== currentBallRef.current && soundOnRef.current) speakBall(number);
             currentBallRef.current = number;
             setCurrent(number);
             setBalls(previous => previous.includes(number) ? previous : [...previous, number]);
@@ -299,11 +329,14 @@ function LivePosContent() {
           recordJackpot(winners, paidAmount, true);
           const ownIds = new Set(cardsRef.current.map(card => card.ticketId));
           const mine = winners.some(winner => ownIds.has(String(winner.ticketId || "").split("_")[0]));
+          if (soundOnRef.current) playWinnerMusic();
           showWinner({ title: mine ? t("VOCÊ GANHOU O JACKPOT!") : t("JACKPOT!"), subtitle: winners.length > 1 ? t("JACKPOT DIVIDIDO!") : mine ? t("PARABÉNS, O ACUMULADO É SEU!") : t("O ACUMULADO SAIU!"), winners, jackpotAmount: paidAmount, jackpot: true, split: winners.length > 1, mine }, 12000);
         }
         if (type === "jackpot_info") setJackpot(Number(data.currentAmount || 0) + Number(data.baseAmount || 0));
         if (type === "jackpot_trigger_update" || type === "jackpot_delayed") setJackpot(previous => safeNumber(data.jackpotAmount) || previous);
         if (type === "draw_finish" || type === "draw_end") {
+          // fim do sorteio: descarta as bolas pendentes, deixa a fala do prêmio e a trilha terminarem
+          stopVoice({ keepMusic: true });
           const drawId = String(data.drawId || currentDrawIdRef.current);
           if (drawId && finishedDrawIdsRef.current.has(drawId)) return;
           if (drawId) finishedDrawIdsRef.current.add(drawId);
@@ -354,7 +387,7 @@ function LivePosContent() {
         <LiveNextDraw />
         <div className="live-tools">
           <LiveClock />
-          <button onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</button>
+          <button onClick={toggleSound} aria-label={soundOn ? t("Desativar som") : t("Ativar som")} title={soundOn ? t("Desativar som") : t("Ativar som")}>{soundOn ? <Volume2 /> : <VolumeX />}</button>
         </div>
       </section>
 

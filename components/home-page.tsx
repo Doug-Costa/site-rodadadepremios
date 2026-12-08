@@ -30,6 +30,7 @@ import { BrandBadge } from './logo';
 import { BingoShowHero } from './bingoshow-hero';
 import { t, tf, money, IS_PYG } from '@/lib/i18n';
 import type { Draw } from '@/lib/types';
+import { useNextDraws } from '@/lib/use-next-draws';
 import { drawNumber } from '@/lib/draws';
 
 // Conteúdo ilustrativo (não vem da API) — uma versão por idioma/moeda.
@@ -53,18 +54,10 @@ function drawTotal(draw: Draw) {
   return n(draw.prizeLine1) + n(draw.prizeLine2) + n(draw.prizeLine3);
 }
 function NextPrizeBenefit() {
-  const [next, setNext] = useState<Draw | null | undefined>(undefined);
-  useEffect(() => {
-    fetch('/api/next-draws')
-      .then(r => (r.ok ? r.json() : []))
-      .then((data: Draw[]) => {
-        const future = (Array.isArray(data) ? data : [])
-          .filter(d => new Date(d.scheduledAt).getTime() > Date.now())
-          .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
-        setNext(future[0] ?? null);
-      })
-      .catch(() => setNext(null));
-  }, []);
+  // Mesma lista da home (lib/use-next-draws.ts): troca sozinho de sorteio
+  // quando o horário do atual passa.
+  const { upcoming, loading } = useNextDraws(1);
+  const next: Draw | null | undefined = loading ? undefined : upcoming[0] ?? null;
   const number = next ? drawNumber(next) : '';
   return (
     <div>

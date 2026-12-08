@@ -10,6 +10,7 @@ import { t, tf, money, LOCALE } from "@/lib/i18n";
 import { THEME_ID, theme } from "@/lib/theme";
 import { siteRoom } from "@/lib/site-room";
 import { openResilientStream } from "@/lib/sse-stream";
+import { playWinnerMusic, speakBall, speakPrize, stopVoice, unlockVoice } from "@/lib/bingo-voice";
 import { AzulLive, type AzulDrawInfo, type AzulPrizeState } from "@/components/azul-live";
 
 type Card = number[][];
@@ -34,6 +35,8 @@ const demoTopWinners: CloseWinner[] = [
   { ticketId: "t-088228", playerName: "Pérola's Covil", targetPrize: "line2", minNumbersLeft: 4 },
   { ticketId: "t-088229", playerName: "Leandro Ramos", targetPrize: "line2", minNumbersLeft: 5 },
 ];
+const SOUND_PREF_KEY = "bingo_live_sound";
+
 export default function LivePage() {
   const { user, openAuth, seamless, seamlessError } = useApp();
   const demoMode = process.env.NEXT_PUBLIC_SSE_DEMO_MODE === "true";
@@ -43,7 +46,28 @@ export default function LivePage() {
   const [topWinners, setTopWinners] = useState<CloseWinner[]>(demoMode ? demoTopWinners : []);
   const [topWinnersStage, setTopWinnersStage] = useState(1);
   const [connected, setConnected] = useState(false);
-  const [muted, setMuted] = useState(false);
+  // Som (locução das bolas e dos prêmios, lib/bingo-voice.ts — mesma lógica do Loteria I).
+  // O navegador só libera áudio após um toque, então começa desligado; se o jogador já
+  // tinha ligado antes, religa no 1º toque na tela.
+  const [soundOn, setSoundOn] = useState(false);
+  const soundOnRef = useRef(false);
+  const announcedPrizesRef = useRef(new Set<string>());
+  useEffect(() => { soundOnRef.current = soundOn; if (!soundOn) stopVoice(); }, [soundOn]);
+  useEffect(() => () => stopVoice(), []);
+  useEffect(() => {
+    let wanted = false;
+    try { wanted = localStorage.getItem(SOUND_PREF_KEY) === "on"; } catch {}
+    if (!wanted) return;
+    const resume = () => { unlockVoice(); setSoundOn(true); };
+    window.addEventListener("pointerdown", resume, { once: true });
+    return () => window.removeEventListener("pointerdown", resume);
+  }, []);
+  function toggleSound() {
+    const next = !soundOn;
+    if (next) unlockVoice();
+    setSoundOn(next);
+    try { localStorage.setItem(SOUND_PREF_KEY, next ? "on" : "off"); } catch {}
+  }
   const [showAllCards, setShowAllCards] = useState(false);
   const [jackpot, setJackpot] = useState(0);
   const [prizes, setPrizes] = useState<Prizes>({ line1: 0, line2: 0, line3: 0 });
@@ -94,6 +118,11 @@ export default function LivePage() {
     const ownIds = new Set(cardsRef.current.map(card => card.ticketId));
     const mine = winners.some(winner => ownIds.has(String(winner.ticketId || "").split("_")[0]));
     const names = group.line === 3 ? t("BINGO!") : tf("{n}ª LINHA!", { n: group.line });
+    const prizeKey = `${key.split(":")[0]}:${group.line}`;
+    if (soundOnRef.current && !announcedPrizesRef.current.has(prizeKey)) {
+      announcedPrizesRef.current.add(prizeKey);
+      speakPrize(group.line);
+    }
     showWinner({
       title: mine ? t("VOCÊ GANHOU!") : names,
       subtitle: split ? t("PRÊMIO DIVIDIDO!") : mine ? tf("PARABÉNS! {names}", { names }) : t("TEMOS UM GANHADOR"),
@@ -218,6 +247,7 @@ export default function LivePage() {
         if (type === "new_ball") {
           const number = normalizeBall(data.number ?? data.ball ?? data.ballNumber);
           if (number) {
+            if (number !== currentBallRef.current && soundOnRef.current) speakBall(number);
             currentBallRef.current = number;
             setCurrent(number);
             setBalls(previous => previous.includes(number) ? previous : [...previous, number]);
@@ -240,6 +270,7 @@ export default function LivePage() {
           recordJackpot(winners, paidAmount, true);
           const ownIds = new Set(cardsRef.current.map(card => card.ticketId));
           const mine = winners.some(winner => ownIds.has(String(winner.ticketId || "").split("_")[0]));
+          if (soundOnRef.current) playWinnerMusic();
           showWinner({ title: mine ? t("VOCÊ GANHOU O JACKPOT!") : t("JACKPOT!"), subtitle: winners.length > 1 ? t("JACKPOT DIVIDIDO!") : mine ? t("PARABÉNS, O ACUMULADO É SEU!") : t("O ACUMULADO SAIU!"), winners, jackpotAmount: paidAmount, jackpot: true, split: winners.length > 1, mine }, 12000);
         }
         if (type === "jackpot_info") setJackpot(Number(data.currentAmount || 0) + Number(data.baseAmount || 0));
@@ -277,7 +308,15 @@ export default function LivePage() {
 
   const lastBalls = useMemo(() => balls.slice(-3).reverse(), [balls]);
   const ballSet = useMemo(() => new Set(balls), [balls]);
-  const orderedCards = useMemo(() => [...cards].sort((a,b) => remaining(a.numbers,ballSet) - remaining(b.numbers,ballSet)), [cards,ballSet]);
+  // Próximo prêmio em jogo; as cartelas ordenam pelo que falta para ELE
+  // (linha, duas linhas ou cartela cheia), como no Bingo Show.
+  const nextLine = useMemo(() => [1, 2, 3].find(line => !wonLines.includes(line)) ?? 0, [wonLines]);
+  const orderedCards = useMemo(() => {
+    const stage = nextLine || 3;
+    return [...cards]
+      .map(card => ({ ...card, left: missingForStage(card.numbers, ballSet, stage) }))
+      .sort((a, b) => a.left - b.left);
+  }, [cards, ballSet, nextLine]);
   const orderedTopWinners = useMemo(() => normalizeTopWinners(topWinners, ballSet, topWinnersStage), [topWinners, ballSet, topWinnersStage]);
   const notices = <>
     {!user && seamless && <div className="live-login sse-error"><WifiOff /><p><b>{seamlessError ? t("Não foi possível entrar:") : t("Conectando sua sessão...")}</b> {seamlessError || ""}</p></div>}
@@ -302,10 +341,12 @@ export default function LivePage() {
           line3: prizeState(3, wonLines, drawActive) as AzulPrizeState,
         }}
         coupons={orderedTopWinners.map(({ item, left, key, missing }) => ({ key, ticketId: item.ticketId?.slice(-6) || "", player: item.playerName || t("Jogador"), target: prizeLabel(item.targetPrize), left, missing }))}
-        cards={orderedCards.map(card => ({ id: card.id, numbers: card.numbers, left: remaining(card.numbers, ballSet) }))}
+        cards={orderedCards.map(card => ({ id: card.id, numbers: card.numbers, left: card.left }))}
+        nextLine={nextLine}
+        onLogin={!user && !seamless ? () => openAuth("login") : undefined}
         drawInfo={drawInfo}
-        muted={muted}
-        onToggleMute={() => setMuted(value => !value)}
+        muted={!soundOn}
+        onToggleMute={toggleSound}
         drawActive={drawActive}
         idle={!drawActive && !demoMode}
         buyButton={<LiveNextDraw />}
@@ -318,7 +359,7 @@ export default function LivePage() {
   }
 
   return <InnerShell live seamless={seamless}>
-    <section className="live-title"><div><Radio /><h1>{t("Bingo")} <em>{t("ao vivo")}</em></h1></div><LiveNextDraw/><div className="live-tools"><LiveClock/><button onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</button></div></section>
+    <section className="live-title"><div><Radio /><h1>{t("Bingo")} <em>{t("ao vivo")}</em></h1></div><LiveNextDraw/><div className="live-tools"><LiveClock/><button onClick={toggleSound} aria-label={soundOn ? t("Desativar som") : t("Ativar som")} title={soundOn ? t("Desativar som") : t("Ativar som")}>{soundOn ? <Volume2 /> : <VolumeX />}</button></div></section>
     {notices}
     <section className={`live-board ${connected ? "connected-board" : "disconnected-board"} ${demoMode ? "demo-on" : "demo-off"}`}>
       <aside className="prizes panel"><div className={`jackpot-live ${prizeState(0,wonLines,drawActive)}`}><span>💰</span><small>{t("ACUMULADO")}</small><strong>{money(jackpot)}</strong></div>{[[t("PRÊMIO 1"),prizes.line1,1],[t("PRÊMIO 2"),prizes.line2,2],[t("PRÊMIO 3"),prizes.line3,3]].map(item => <div className={`prize-line ${prizeState(Number(item[2]),wonLines,drawActive)}`} key={item[0]}><small>{item[0]}</small><strong>{money(Number(item[1]))}</strong></div>)}<div className="info-squares"><span><Clover />{t("BOLAS")}<b>{balls.length}/90</b></span><span>{THEME_ID === "loteriai" ? <Trophy /> : "🏆 "}{t("TOTAL")}<b>{money(prizes.line1 + prizes.line2 + prizes.line3 + jackpot)}</b></span></div></aside>
@@ -431,6 +472,12 @@ function uniqueWinners(winners: Winner[]) {
   return [...unique.values()];
 }
 function remaining(card: Card, balls: Set<number>) { return card.flat().filter(number => number > 0 && !balls.has(number)).length; }
+function missingForStage(card: Card, balls: Set<number>, stage: number) {
+  const rows = card.map(row => row.filter(number => number > 0 && !balls.has(number)).length).sort((a, b) => a - b);
+  if (stage === 1) return rows[0] ?? 0;
+  if (stage === 2) return (rows[0] ?? 0) + (rows[1] ?? 0);
+  return rows.reduce((total, left) => total + left, 0);
+}
 function closeWinnerLeft(item: CloseWinner) {
   const value = Number(item.minNumbersLeft);
   if (Number.isFinite(value)) return value;

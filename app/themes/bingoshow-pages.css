@@ -200,10 +200,10 @@ html[data-theme="bingoshow"] .site-shell .draw-card > .ball {
 html[data-theme="bingoshow"] .site-shell .draw-card .live-tag {
   margin-top: 16px;
   padding: 3px 10px;
-  background: var(--pg-green);
+  background: linear-gradient(180deg, #8ceaff 0%, #4fd2f7 55%, #23b2e6 100%);
   border: 2px solid #fff;
   border-radius: 999px;
-  color: #fff;
+  color: var(--pg-deep);
   font: 900 11px var(--pg-font);
   letter-spacing: 1px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -220,14 +220,19 @@ html[data-theme="bingoshow"] .site-shell .draw-card h2 {
 
 html[data-theme="bingoshow"] .site-shell .draw-card > p {
   margin: 0;
+  padding-right: 76px;
   color: #cfe9ff;
   font: 700 14px var(--pg-font);
   letter-spacing: 0.3px;
+  /* a data numa linha só: se quebrasse, invadiria a linha dourada da faixa */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Três prêmios: mini-cards brancos com selo vermelho. */
 html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list {
-  margin: 22px 0 14px;
+  margin: 34px 0 14px;
   gap: 8px;
 }
 
@@ -382,6 +387,22 @@ html[data-theme="bingoshow"] .site-shell .draw-card .purchase-total strong {
 
 html[data-theme="bingoshow"] .site-shell .draw-card .btn-gold {
   box-shadow: 0 4px 0 #a8720a, 0 8px 16px rgba(6, 36, 95, 0.3);
+}
+
+/* Modal "Compre sem sair do ao vivo": os mesmos cards do /draws, em grade fluida. */
+html[data-theme="bingoshow"] .site-shell .live-buy-cards {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+/* No /live o modal fica dentro de .azul-live (texto marinho): título e aviso claros. */
+html[data-theme="bingoshow"] .site-shell .live-buy-modal > h2 {
+  color: #fff;
+  text-shadow: 0 3px 0 #071b78;
+}
+
+html[data-theme="bingoshow"] .site-shell .live-buy-modal > .notice {
+  color: #fff;
 }
 
 /* ─── Meus tickets ──────────────────────────────────────────────────────── */
@@ -541,6 +562,15 @@ html[data-theme="bingoshow"] .site-shell .pagination button {
 
   html[data-theme="bingoshow"] .site-shell .draw-card h2 {
     font-size: 26px !important;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .draw-card {
+    padding: 0 16px 18px;
+  }
+
+  html[data-theme="bingoshow"] .site-shell .draw-card .draw-prize-list b {
+    font-size: 15px !important;
+    white-space: nowrap;
   }
 
   html[data-theme="bingoshow"] .site-shell .ticket-item {
